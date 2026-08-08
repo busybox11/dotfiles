@@ -2,7 +2,11 @@
 
 hostname=$(cat /etc/hostname)
 
-if [ "$hostname" = "workbox" ] || sensors | grep -q "dell_ddv-virtual-0"; then
+if [ "$hostname" = "chaeri" ]; then
+  cpu_path="/sys/class/hwmon/hwmon1/fan1_input"
+  gpu_path="/sys/class/hwmon/hwmon1/fan2_input"
+  mid_path="/sys/class/hwmon/hwmon1/fan3_input"
+elif [ "$hostname" = "workbox" ] || sensors | grep -q "dell_ddv-virtual-0"; then
   cpu_path="/sys/class/hwmon/hwmon1/fan1_input"
   gpu_path="/sys/class/hwmon/hwmon1/fan1_input"
 elif [ "$hostname" = "realbox" ]; then
@@ -20,11 +24,15 @@ else
   gpu_speed=$(cat "$gpu_path" 2>/dev/null || echo 0)
 fi
 
-if [ "$cpu_speed" -gt "$gpu_speed" ]; then
+mid_speed=$(cat "$mid_path" 2>/dev/null || echo 0)
+
+if [ "$cpu_speed" -gt "$gpu_speed" ] && [ "$cpu_speed" -gt "$mid_speed" ]; then
   max_speed=$cpu_speed
-else
+elif [ "$gpu_speed" -gt "$cpu_speed" ] && [ "$gpu_speed" -gt "$mid_speed" ]; then
   max_speed=$gpu_speed
+else
+  max_speed=$mid_speed
 fi
 
-formatted="CPU : $cpu_speed | GPU : $gpu_speed"
-printf '{"cpu":%s,"gpu":%s,"max":%s,"formatted":"%s"}\n' "$cpu_speed" "$gpu_speed" "$max_speed" "$formatted"
+formatted="CPU : $cpu_speed | GPU : $gpu_speed | MID : $mid_speed"
+printf '{"cpu":%s,"gpu":%s,"mid":%s,"max":%s,"formatted":"%s"}\n' "$cpu_speed" "$gpu_speed" "$mid_speed" "$max_speed" "$formatted"
