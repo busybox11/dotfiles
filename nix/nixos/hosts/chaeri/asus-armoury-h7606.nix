@@ -5,7 +5,10 @@
   kernelModuleMakeFlags,
 }:
 
-stdenv.mkDerivation {
+if lib.versionAtLeast kernel.version "7.3" then
+  throw "asus-armoury-h7606: not needed on kernel >= 7.3 (dGPU DEVID fallback is upstream)"
+else
+  stdenv.mkDerivation {
   pname = "asus-armoury-h7606";
   inherit (kernel) src version;
 
@@ -17,8 +20,6 @@ stdenv.mkDerivation {
   ];
   nativeBuildInputs = kernel.moduleBuildDependencies;
 
-  # Distinct module name so the in-tree asus-armoury can be blacklisted
-  # kernel.dev headers lack the pending ASUS_WMI_DEVID_GPU_MODE define
   postPatch = ''
         mkdir -p "$NIX_BUILD_TOP/module"
         cp drivers/platform/x86/asus-armoury.c \
@@ -47,6 +48,7 @@ stdenv.mkDerivation {
     runHook preInstall
     install -D "$NIX_BUILD_TOP/module/asus-armoury-h7606.ko" \
       "$out/lib/modules/${kernel.modDirVersion}/extra/asus-armoury-h7606.ko"
+    touch "$out/lib/modules/${kernel.modDirVersion}/extra/asus-armoury-h7606.ko.cer"
     runHook postInstall
   '';
 

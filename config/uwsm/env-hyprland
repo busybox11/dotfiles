@@ -1,9 +1,48 @@
-# Aquamarine reads AQ_DRM_DEVICES before Hyprland config when launched via UWSM.
-# https://wiki.hypr.land/Configuring/Advanced-and-Cool/Multi-GPU/
-case "$(cat /etc/hostname 2>/dev/null)" in
-chaeri | bitcrusher)
-	if [ -e /dev/dri/amd-igpu ]; then
-		export AQ_DRM_DEVICES="/dev/dri/amd-igpu:/dev/dri/nvidia-dgpu"
-	fi
-	;;
+case "${__WM_ID__:-}" in
+	hyprland-nvidia.desktop) mode=nvidia ;;
+	*) mode=amd ;;
 esac
+export HYPR_GPU_MODE="$mode"
+
+mesa_egl=/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json
+nvidia_egl=/run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json
+radeon_vk=/run/opengl-driver/share/vulkan/icd.d/radeon_icd.x86_64.json
+
+case "$(cat /etc/hostname 2>/dev/null)" in
+	chaeri)
+		if [ "$mode" = nvidia ] && [ -e /dev/dri/nvidia-dgpu ]; then
+			export AQ_DRM_DEVICES="/dev/dri/nvidia-dgpu:/dev/dri/amd-igpu"
+			export AQ_MGPU_NO_EXPLICIT=1
+			export __NV_PRIME_RENDER_OFFLOAD=1
+			export __GLX_VENDOR_LIBRARY_NAME=nvidia
+			export __EGL_VENDOR_LIBRARY_FILENAMES="$nvidia_egl:$mesa_egl"
+			export LIBVA_DRIVER_NAME=nvidia
+			export GBM_BACKEND=drm
+		elif [ -e /dev/dri/amd-igpu ]; then
+			export AQ_DRM_DEVICES="/dev/dri/amd-igpu:/dev/dri/nvidia-dgpu"
+			export __GLX_VENDOR_LIBRARY_NAME=mesa
+			export __EGL_VENDOR_LIBRARY_FILENAMES="$mesa_egl"
+			export VK_DRIVER_FILES="$radeon_vk"
+			export VK_ICD_FILENAMES="$radeon_vk"
+			export LIBVA_DRIVER_NAME=radeonsi
+			export GBM_BACKEND=drm
+			unset __NV_PRIME_RENDER_OFFLOAD
+		fi
+		;;
+	bitcrusher)
+		if [ -e /dev/dri/amd-igpu ]; then
+			export AQ_DRM_DEVICES="/dev/dri/amd-igpu:/dev/dri/nvidia-dgpu"
+			export __GLX_VENDOR_LIBRARY_NAME=mesa
+			export __EGL_VENDOR_LIBRARY_FILENAMES="$mesa_egl"
+			export VK_DRIVER_FILES="$radeon_vk"
+			export VK_ICD_FILENAMES="$radeon_vk"
+			export LIBVA_DRIVER_NAME=radeonsi
+			export GBM_BACKEND=drm
+			unset __NV_PRIME_RENDER_OFFLOAD
+		fi
+		;;
+esac
+
+export XDG_SCREENSHOTS_DIR="${HOME}/Pictures/Screenshots"
+export DEFAULT_TARGET_DIR="${HOME}/Pictures/Screenshots"
+export DATE_FORMAT="%Y-%m-%d-%H%M%S"

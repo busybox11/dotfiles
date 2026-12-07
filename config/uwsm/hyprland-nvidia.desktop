@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Hyprland (NVIDIA inner target)
+Exec=/run/current-system/sw/bin/start-hyprland
+DesktopNames=Hyprland
+NoDisplay=true
