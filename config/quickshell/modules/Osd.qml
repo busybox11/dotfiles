@@ -237,28 +237,20 @@ Scope {
     }
   }
 
+  function pokeOutput() {
+    root.pokeOsd("output", root.extendOsd ? root.extendedOsdMs : root.osdMs);
+  }
+
   Connections {
     target: root.sink?.audio
-
-    function onVolumeChanged() {
-      root.pokeOsd("output", root.extendOsd ? root.extendedOsdMs : root.osdMs);
-    }
-
-    function onMutedChanged() {
-      root.pokeOsd("output", root.extendOsd ? root.extendedOsdMs : root.osdMs);
-    }
+    function onVolumeChanged() { root.pokeOutput(); }
+    function onMutedChanged() { root.pokeOutput(); }
   }
 
   Connections {
     target: root.source?.audio
-
-    function onVolumeChanged() {
-      root.pokeOsd("input", root.osdMs);
-    }
-
-    function onMutedChanged() {
-      root.pokeOsd("input", root.osdMs);
-    }
+    function onVolumeChanged() { root.pokeOsd("input", root.osdMs); }
+    function onMutedChanged() { root.pokeOsd("input", root.osdMs); }
   }
 
   IpcHandler {
