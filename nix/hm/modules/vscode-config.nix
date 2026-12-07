@@ -33,8 +33,7 @@ let
     // lib.optionalAttrs (options != { }) {
       inherit options;
     };
-in
-let
+
   matugenThemeExtension = pkgs.vscode-utils.buildVscodeMarketplaceExtension {
     mktplcRef = {
       publisher = "haikalllp";

@@ -7,8 +7,7 @@ import qs.components
 MouseArea {
   id: root
 
-  // Hyprland 0.57+ events reshuffle the workspace model; bump this so the
-  // sorted id list is rebuilt after those events, not in socket order.
+  // bump after Hyprland 0.57+ workspace reshuffles
   property int rev: 0
   readonly property var workspace1: {
     const _ = root.rev;
@@ -73,8 +72,7 @@ MouseArea {
     return 0.4;
   }
   
-  // Focus by addressable id. activate() sends the display name, and on
-  // Hyprland 0.57 a display name (the default_name icon) creates a new workspace.
+  // prefer numeric id; activate()/name: can spawn a new workspace on 0.57
   function switchWorkspace(target) {
     const id = Number(target);
     const numeric = Number.isInteger(id) && id > 0 && String(id) === String(target);

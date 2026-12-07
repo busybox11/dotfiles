@@ -102,7 +102,6 @@ in
           ''
       );
 
-      # Stable path for wallpape
       home.file.".local/share/appearance/wallpaper" = lib.mkIf (wallpaper != null && !isDarwin) {
         source = config.lib.file.mkOutOfStoreSymlink (toString wallpaper);
       };
@@ -122,7 +121,6 @@ in
           let
             wallpaperPath = toString wallpaper;
             gsettings = lib.getExe' pkgs.glib "gsettings";
-            kwriteconfig6 = lib.getExe' pkgs.kdePackages.kconfig "kwriteconfig6";
             plasmaWallpaper = lib.getExe' pkgs.kdePackages.plasma-workspace "plasma-apply-wallpaperimage";
           in
           ''
@@ -145,14 +143,11 @@ in
               ${kwriteconfig6} --file kscreenlockerrc \
                 --group Greeter --group Wallpaper --group org.kde.image --group General \
                 --key PreviewImage "$wallpaper"
-              # No-op outside an active Plasma session.
               ${plasmaWallpaper} "$wallpaper" >/dev/null 2>&1 || true
             ''}
           ''
       );
 
-      # Qt apps on Plasma pick icons from kdeglobals and the cursor from kcminputrc
-      # (GTK uses gtk.iconTheme / gtk.cursorTheme above).
       home.activation.appearanceQtIcons = lib.mkIf (!isDarwin) (
         lib.hm.dag.entryAfter [ "appearanceMatugen" ] ''
           run ${kwriteconfig6} --file kdeglobals --group Icons --key Theme ${lib.escapeShellArg iconThemeName}
@@ -161,8 +156,6 @@ in
         ''
       );
 
-      # qt6ct (QT_QPA_PLATFORMTHEME=qt6ct, set in hyprland) pulls the dark palette
-      # from the matugen-generated color scheme and the icon theme from here.
       home.file.".config/qt6ct/qt6ct.conf" = lib.mkIf (!isDarwin && config.appearance.matugen.enable) {
         text = ''
           [Appearance]
@@ -198,8 +191,7 @@ in
           package = pkgs.pantheon.elementary-icon-theme;
           size = cursorSize;
         };
-        # libadwaita ignores gtk-theme-name; colors come from gtk.css / colors.css
-        gtk4.theme = null;
+        gtk4.theme = null; # libadwaita uses gtk.css instead
         gtk3.extraCss = lib.mkIf config.appearance.matugen.enable ''
           @import 'colors.css';
         '';
@@ -208,7 +200,6 @@ in
         '';
       };
 
-      # Wallpaper URIs set by appearanceWallpaper activation (gsettings).
       dconf.settings = lib.mkIf (!isDarwin) {
         "org/gnome/desktop/interface" = {
           color-scheme = "prefer-${colorScheme}";

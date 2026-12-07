@@ -117,20 +117,18 @@ Item {
         Layout.alignment: Qt.AlignVCenter
       }
 
-      Text {
+      NotifText {
         visible: root.notif.appIcon.length === 0
         text: "󰂚"
-        font.family: "Caskaydia Cove NF"
         font.pixelSize: 14
         color: root.accentColor
         Layout.alignment: Qt.AlignVCenter
       }
 
-      Text {
+      NotifText {
         text: root.notif.appName.length > 0 ? root.notif.appName : "Notification"
         color: Colors.lighten(root.accentColor, 0.45)
         font {
-          family: "Caskaydia Cove NF"
           pointSize: 9
           weight: Font.DemiBold
         }
@@ -139,19 +137,17 @@ Item {
         verticalAlignment: Text.AlignVCenter
       }
 
-      Text {
+      NotifText {
         text: root.timeAgoText
         visible: root.timeAgoText.length > 0
-        font.family: "Caskaydia Cove NF"
         font.pixelSize: 10
         color: Colors.get("on_surface_variant")
         Layout.alignment: Qt.AlignVCenter
         Layout.rightMargin: 4
       }
 
-      Text {
+      NotifText {
         text: "󰅖"
-        font.family: "Caskaydia Cove NF"
         font.pixelSize: 12
         color: Colors.get("on_surface_variant")
         Layout.alignment: Qt.AlignVCenter
@@ -174,13 +170,12 @@ Item {
         Layout.alignment: Qt.AlignTop
         spacing: 6
 
-        Text {
+        NotifText {
           id: summaryText
           text: root.notif.summary
           Layout.fillWidth: true
           color: Colors.lighten(root.accentColor, 0.65)
           font {
-            family: "Caskaydia Cove NF"
             pointSize: 10
             weight: Font.DemiBold
           }
@@ -189,16 +184,13 @@ Item {
           elide: Text.ElideRight
         }
 
-        Text {
+        NotifText {
           id: bodyText
           visible: root.notif.body.length > 0
           text: root.notif.body
           Layout.fillWidth: true
           color: Colors.lighten(root.accentColor, 0.85)
-          font {
-            family: "Caskaydia Cove NF"
-            pointSize: 9
-          }
+          font.pointSize: 9
           wrapMode: Text.WrapAtWordBoundaryOrAnywhere
           maximumLineCount: 3
           elide: Text.ElideRight
@@ -246,15 +238,12 @@ Item {
           border.width: 1
           border.color: Colors.tone(root.accentColor, 0.4)
 
-          Text {
+          NotifText {
             id: actionText
             anchors.centerIn: parent
             text: parent.text
             color: Colors.get("on_surface")
-            font {
-              family: "Caskaydia Cove NF"
-              pointSize: 9
-            }
+            font.pointSize: 9
           }
 
           MouseArea {
@@ -297,14 +286,13 @@ Item {
         clip: true
         color: Colors.get("on_surface")
         font {
-          family: "Caskaydia Cove NF"
           pointSize: 9
         }
         selectByMouse: true
         onAccepted: root.sendReply()
       }
 
-      Text {
+      NotifText {
         visible: replyField.text.length === 0
         anchors {
           left: parent.left
@@ -318,7 +306,6 @@ Item {
         text: root.notif.inlineReplyPlaceholder || "Reply…"
         color: Colors.get("outline")
         font {
-          family: "Caskaydia Cove NF"
           pointSize: 9
         }
         elide: Text.ElideRight
@@ -334,10 +321,9 @@ Item {
         radius: 6
         color: Colors.tone(root.accentColor, 0.5)
 
-        Text {
+        NotifText {
           text: "󰄷"
           anchors.centerIn: parent
-          font.family: "Caskaydia Cove NF"
           font.pixelSize: 11
           color: root.accentColor
         }

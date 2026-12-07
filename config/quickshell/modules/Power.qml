@@ -117,20 +117,16 @@ Monitor {
     root.pushSample(raw);
     root.sampleApu();
     root.sampleGpu();
-
-    const apuSample = Number.isFinite(root.apuWatts) ? root.apuWatts : 0;
-    const gpuSample = Number.isFinite(root.gpuWatts) ? root.gpuWatts : 0;
-    const nextApu = root.apuHistory.concat([apuSample]);
-    root.apuHistory = nextApu.length > root.maxSamples
-      ? nextApu.slice(nextApu.length - root.maxSamples)
-      : nextApu;
-    const nextGpu = root.gpuHistory.concat([gpuSample]);
-    root.gpuHistory = nextGpu.length > root.maxSamples
-      ? nextGpu.slice(nextGpu.length - root.maxSamples)
-      : nextGpu;
+    root.apuHistory = root.pushBounded(root.apuHistory, Number.isFinite(root.apuWatts) ? root.apuWatts : 0);
+    root.gpuHistory = root.pushBounded(root.gpuHistory, Number.isFinite(root.gpuWatts) ? root.gpuWatts : 0);
 
     if (root.popoutOpen)
       powerPopout.requestPaint();
+  }
+
+  function pushBounded(arr, v) {
+    const next = arr.concat([v]);
+    return next.length > maxSamples ? next.slice(next.length - maxSamples) : next;
   }
 
   function sampleGpu() {
@@ -168,36 +164,17 @@ Monitor {
     root.apuWatts = Number.isFinite(uw) && uw >= 0 ? uw / 1e6 : NaN;
   }
 
-  FileView {
-    id: uevent
-    path: root.ueventPath
+  component ProbeFile: FileView {
     blockAllReads: true
     printErrors: false
   }
 
-  FileView {
-    id: amdgpuPower
-    path: GpuPaths.amdgpuPowerPath
-    blockAllReads: true
-    printErrors: false
-  }
+  ProbeFile { id: uevent; path: root.ueventPath }
+  ProbeFile { id: amdgpuPower; path: GpuPaths.amdgpuPowerPath }
+  ProbeFile { id: nvidiaStatus; path: GpuPaths.nvidiaStatusPath }
+  ProbeFile { id: nvidiaProcPower; path: GpuPaths.nvidiaProcPowerPath }
 
-  FileView {
-    id: nvidiaStatus
-    path: GpuPaths.nvidiaStatusPath
-    blockAllReads: true
-    printErrors: false
-  }
-
-  FileView {
-    id: nvidiaProcPower
-    path: GpuPaths.nvidiaProcPowerPath
-    blockAllReads: true
-    printErrors: false
-  }
-
-
-  // Don't call nvidia-smi unless already active (avoids waking D3cold).
+  // nvidia-smi only when already active (avoid waking D3cold)
   Process {
     id: nvidiaSmi
     command: ["nvidia-smi", "--query-gpu=power.draw", "--format=csv,noheader,nounits"]

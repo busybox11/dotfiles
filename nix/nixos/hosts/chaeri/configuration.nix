@@ -236,9 +236,7 @@
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXbYlSOvJuaxsDejRybBkLQwbA18fhTE3j1oIb1cR4K"
   ];
 
-  # libvirt / KVM: lets this host run the pme-vm (Ubuntu + minikube) used by the
-  # ansible deployment path (see docs/deploiement/vm-ansible.md). Lightweight:
-  # just the daemon + the default NAT network. Remove this block to disable.
+  # pme-vm / ansible path (docs/deploiement/vm-ansible.md)
   virtualisation.libvirtd = {
     enable = true;
     qemu = {
