@@ -20,7 +20,8 @@ in
   programs.zed-editor = {
     enable = true;
     installRemoteServer = true;
-    extraPackages = vscodeConfig.sharedPackages ++ [
+    extraPackages = [
+      pkgs.biome
       pkgs.nixd
       pkgs.nixfmt
     ];

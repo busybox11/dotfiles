@@ -32,9 +32,6 @@ Monitor {
   readonly property color apuColor: Colors.get("cyan", "#82d3e2")
   readonly property color gpuColor: Colors.get("green", "#b7d085")
 
-  property string amdgpuPowerPath: ""
-  property string nvidiaStatusPath: ""
-  property string nvidiaProcPowerPath: ""
   property bool gpuAwake: false
   property real apuWatts: NaN
   property real gpuWatts: NaN
@@ -139,13 +136,13 @@ Monitor {
   function sampleGpu() {
     let awake = false;
 
-    if (root.nvidiaProcPowerPath.length > 0) {
+    if (GpuPaths.nvidiaProcPowerPath.length > 0) {
       nvidiaProcPower.reload();
       if (/Video Memory:\s*Active/i.test(nvidiaProcPower.text()))
         awake = true;
     }
 
-    if (root.nvidiaStatusPath.length > 0) {
+    if (GpuPaths.nvidiaStatusPath.length > 0) {
       nvidiaStatus.reload();
       if (nvidiaStatus.text().trim() === "active") {
         awake = true;
@@ -162,7 +159,7 @@ Monitor {
   }
 
   function sampleApu() {
-    if (root.amdgpuPowerPath.length === 0) {
+    if (GpuPaths.amdgpuPowerPath.length === 0) {
       root.apuWatts = NaN;
       return;
     }
@@ -180,41 +177,25 @@ Monitor {
 
   FileView {
     id: amdgpuPower
-    path: root.amdgpuPowerPath
+    path: GpuPaths.amdgpuPowerPath
     blockAllReads: true
     printErrors: false
   }
 
   FileView {
     id: nvidiaStatus
-    path: root.nvidiaStatusPath
+    path: GpuPaths.nvidiaStatusPath
     blockAllReads: true
     printErrors: false
   }
 
   FileView {
     id: nvidiaProcPower
-    path: root.nvidiaProcPowerPath
+    path: GpuPaths.nvidiaProcPowerPath
     blockAllReads: true
     printErrors: false
   }
 
-  Process {
-    id: pathDetect
-    command: ["bash", Quickshell.shellPath("scripts/gpu-power-paths.sh")]
-    running: true
-    stdout: StdioCollector {
-      onStreamFinished: {
-        const lines = String(this.text).split("\n");
-        if (lines[0]?.trim().length)
-          root.amdgpuPowerPath = lines[0].trim();
-        if (lines[1]?.trim().length)
-          root.nvidiaStatusPath = lines[1].trim();
-        if (lines[2]?.trim().length)
-          root.nvidiaProcPowerPath = lines[2].trim();
-      }
-    }
-  }
 
   // Don't call nvidia-smi unless already active (avoids waking D3cold).
   Process {
@@ -247,7 +228,6 @@ Monitor {
   Rectangle {
     visible: root.gpuAwake && root.discharging
     x: root.style === "text" ? parent.width + 4
-      : root.isGraphText ? parent.width - width - 2
       : 13
     y: root.showsInlineText ? (parent.height - height) / 2 : 10
     width: 6
@@ -291,8 +271,8 @@ Monitor {
     gpuWatts: root.gpuWatts
     miscWatts: root.miscWatts
     gpuAwake: root.gpuAwake
-    nvidiaStatusPath: root.nvidiaStatusPath
-    nvidiaProcPowerPath: root.nvidiaProcPowerPath
+    nvidiaStatusPath: GpuPaths.nvidiaStatusPath
+    nvidiaProcPowerPath: GpuPaths.nvidiaProcPowerPath
     remainingText: root.remainingText
   }
 }

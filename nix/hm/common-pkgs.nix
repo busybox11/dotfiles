@@ -25,6 +25,7 @@ with pkgs;
   nixfmt
   statix
   nixd
+  biome
   opencode
   antigravity-acp
   nodejs_latest

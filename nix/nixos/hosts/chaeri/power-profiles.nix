@@ -1,52 +1,42 @@
 { pkgs, lib, ... }:
 let
-  # STAPM/PPT owner; keep ryzen-co.applyPowerLimits = false.
-  apply = pkgs.writeShellApplication {
-    name = "chaeri-power-apply";
-    runtimeInputs = [
-      pkgs.util-linux
-      pkgs.ryzenadj
-      pkgs.iw
-      pkgs.gnused
-    ];
-    text = builtins.readFile ./power/apply.sh;
-  };
+  mkScript =
+    name: runtimeInputs: path:
+    pkgs.writeShellApplication {
+      inherit name runtimeInputs;
+      text = builtins.readFile path;
+    };
 
-  watcher = pkgs.writeShellApplication {
-    name = "chaeri-power-watcher";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.dbus
-      apply
-    ];
-    text = builtins.readFile ./power/watch.sh;
-  };
+  apply = mkScript "chaeri-power-apply" [
+    pkgs.util-linux
+    pkgs.ryzenadj
+    pkgs.iw
+    pkgs.gnused
+  ] ./power/apply.sh;
 
-  edpRefresh = pkgs.writeShellApplication {
-    name = "chaeri-edp-refresh";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.dbus
-      pkgs.hyprland
-      pkgs.jq
-    ];
-    text = builtins.readFile ./power/edp-refresh.sh;
-  };
+  watcher = mkScript "chaeri-power-watcher" [
+    pkgs.coreutils
+    pkgs.dbus
+    apply
+  ] ./power/watch.sh;
 
-  btIdle = pkgs.writeShellApplication {
-    name = "chaeri-bt-idle";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.dbus
-      pkgs.systemd
-      pkgs.jq
-    ];
-    text = builtins.readFile ./power/bt-idle.sh;
-  };
+  edpRefresh = mkScript "chaeri-edp-refresh" [
+    pkgs.coreutils
+    pkgs.dbus
+    pkgs.hyprland
+    pkgs.jq
+  ] ./power/edp-refresh.sh;
+
+  btIdle = mkScript "chaeri-bt-idle" [
+    pkgs.coreutils
+    pkgs.dbus
+    pkgs.systemd
+    pkgs.jq
+  ] ./power/bt-idle.sh;
 in
 {
   systemd.services.chaeri-power-watcher = {
-    description = "Sync CPU boost, iGPU DPM, ABM, WiFi power_save, and Ryzen TDP with asusd profile and AC state";
+    description = "Sync boost/DPM/ABM/WiFi/TDP with asusd profile and AC";
     wantedBy = [ "multi-user.target" ];
     after = [
       "asusd.service"
@@ -86,7 +76,7 @@ in
   };
 
   systemd.services.chaeri-bt-idle = {
-    description = "Power off idle Bluetooth adapter after 5 minutes on battery";
+    description = "Power off idle Bluetooth after 5m on battery";
     wantedBy = [ "multi-user.target" ];
     after = [
       "bluetooth.service"
@@ -103,7 +93,7 @@ in
   };
 
   systemd.user.services.chaeri-edp-refresh = {
-    description = "Switch chaeri eDP-1 refresh rate (60Hz battery Quiet, 120Hz otherwise)";
+    description = "eDP refresh: 60Hz Quiet+battery, else 120Hz";
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];

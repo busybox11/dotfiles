@@ -11,16 +11,13 @@ Item {
   property bool lowIsBad: false
   property var history: []
 
-  property var styles: ["graph", "graph_text", "text", "circle"]
+  property var styles: ["graph", "text", "circle"]
   property string style: styles[0]
 
-  readonly property bool isGraph: style === "graph" || style === "graph_text"
-  readonly property bool isGraphText: style === "graph_text"
+  readonly property bool isGraph: style === "graph"
   readonly property bool isCircle: style === "circle"
-
-  // styles that already render the value inline don't need a tooltip
-  readonly property bool showsInlineText: root.style === "graph_text" || root.style === "text"
-  readonly property bool tipEnabled: !root.showsInlineText
+  readonly property bool showsInlineText: style === "text"
+  readonly property bool tipEnabled: !showsInlineText
 
   readonly property int maxSamples: 40
   readonly property int fadePx: 64
@@ -29,40 +26,32 @@ Item {
   readonly property string level: root.lowIsBad
     ? Colors.levelLow(value, warnAt, critAt)
     : Colors.level(value, warnAt, critAt)
-  readonly property color textColor: root.style === "graph_text" || root.style === "text"
+  readonly property color textColor: showsInlineText
     ? Colors.foreground(level)
     : Colors.get("primary", "#ffffff")
   readonly property color plotColor: Colors.accent(level)
 
-  implicitWidth: root.isGraph
+  implicitWidth: isGraph
     ? graphWidth
-    : root.isCircle ? circleMetric.implicitWidth : textRow.implicitWidth
+    : isCircle ? circleMetric.implicitWidth : textRow.implicitWidth
   implicitHeight: 40
 
   function pushSample(v) {
     root.value = v;
     const next = root.history.concat([v]);
     root.history = next.length > maxSamples ? next.slice(next.length - maxSamples) : next;
-    if (root.isGraph)
+    if (isGraph)
       graph.requestPaint();
   }
 
   function cycleStyle() {
-    const i = Math.max(0, root.styles.indexOf(root.style));
-    root.style = root.styles[(i + 1) % root.styles.length];
+    const i = Math.max(0, styles.indexOf(style));
+    style = styles[(i + 1) % styles.length];
   }
 
-  onStyleChanged: {
-    if (root.isGraph)
-      graph.requestPaint();
-  }
+  onStyleChanged: if (isGraph) graph.requestPaint()
+  onPlotColorChanged: if (isGraph) graph.requestPaint()
 
-  onPlotColorChanged: {
-    if (root.isGraph)
-      graph.requestPaint();
-  }
-
-  // —— graph / graph_text ——
   Pill {
     id: graphPill
     visible: root.isGraph
@@ -82,7 +71,6 @@ Item {
       onPaint: {
         const ctx = getContext("2d");
         ctx.reset();
-
         const samples = root.history;
         if (samples.length === 0)
           return;
@@ -92,17 +80,13 @@ Item {
         const n = root.maxSamples;
         const c = Qt.color(root.plotColor);
         const fadePx = Math.min(root.fadePx, w);
-        const fillMax = root.isGraphText ? 0.25 : 0.5;
-        const strokeMax = root.isGraphText ? 0.5 : 0.8;
-
         const xAt = i => (i / (n - 1)) * w;
         const yAt = v => h - (Math.min(100, Math.max(0, v)) / 100) * h;
 
         const makeFade = maxAlpha => {
           const grad = ctx.createLinearGradient(0, 0, fadePx, 0);
-          const steps = 10;
-          for (let i = 0; i <= steps; i++) {
-            const t = i / steps;
+          for (let i = 0; i <= 10; i++) {
+            const t = i / 10;
             const eased = t * t * (3 - 2 * t);
             grad.addColorStop(t, Qt.rgba(c.r, c.g, c.b, eased * maxAlpha));
           }
@@ -115,14 +99,14 @@ Item {
           ctx.lineTo(xAt(i), yAt(samples[i]));
         ctx.lineTo(xAt(samples.length - 1), h);
         ctx.closePath();
-        ctx.fillStyle = makeFade(fillMax);
+        ctx.fillStyle = makeFade(0.5);
         ctx.fill();
 
         ctx.beginPath();
         ctx.moveTo(xAt(0), yAt(samples[0]));
         for (let i = 1; i < samples.length; i++)
           ctx.lineTo(xAt(i), yAt(samples[i]));
-        ctx.strokeStyle = makeFade(strokeMax);
+        ctx.strokeStyle = makeFade(0.8);
         ctx.lineWidth = 1.5;
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
@@ -131,20 +115,6 @@ Item {
     }
   }
 
-  BarText {
-    visible: root.isGraphText
-    anchors.right: parent.right
-    anchors.rightMargin: 8
-    anchors.verticalCenter: parent.verticalCenter
-    topPadding: 0.5
-    z: 1
-    text: root.text
-    color: root.textColor
-    style: Text.Outline
-    styleColor: "#00000033"
-  }
-
-  // —— circle ——
   CircleMetric {
     id: circleMetric
     visible: root.isCircle
@@ -169,7 +139,6 @@ Item {
       text: root.icon
       color: root.textColor
     }
-
     BarText {
       anchors.verticalCenter: parent.verticalCenter
       text: root.text
@@ -191,9 +160,7 @@ Item {
     target: root
   }
 
-  // tooltip shown when the current style doesn't render the value inline
   Rectangle {
-    id: tip
     visible: hover.hovered && root.tipEnabled
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.top: parent.bottom
@@ -206,7 +173,6 @@ Item {
       const c = Qt.color(root.plotColor);
       return Qt.rgba(c.r, c.g, c.b, 0.4);
     }
-
     width: tipText.implicitWidth + 14
     height: tipText.implicitHeight + 6
 

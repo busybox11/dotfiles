@@ -208,26 +208,15 @@ in
         '';
       };
 
-      # What GNOME Tweaks reads. https://hoverbear.org/blog/declarative-gnome-configuration-in-nixos/
-      dconf.settings = lib.mkIf (!isDarwin) (
-        {
-          "org/gnome/desktop/interface" = {
-            color-scheme = "prefer-${colorScheme}";
-            gtk-theme = gtkThemeName;
-            icon-theme = iconThemeName;
-            cursor-theme = cursorThemeName;
-            cursor-size = cursorSize;
-          };
-        }
-        // lib.optionalAttrs (wallpaper != null) {
-          "org/gnome/desktop/background" = {
-            picture-uri = "file://${toString wallpaper}";
-            picture-uri-dark = "file://${toString wallpaper}";
-          };
-          "org/gnome/desktop/screensaver" = {
-            picture-uri = "file://${toString wallpaper}";
-          };
-        }
-      );
+      # Wallpaper URIs set by appearanceWallpaper activation (gsettings).
+      dconf.settings = lib.mkIf (!isDarwin) {
+        "org/gnome/desktop/interface" = {
+          color-scheme = "prefer-${colorScheme}";
+          gtk-theme = gtkThemeName;
+          icon-theme = iconThemeName;
+          cursor-theme = cursorThemeName;
+          cursor-size = cursorSize;
+        };
+      };
     };
 }

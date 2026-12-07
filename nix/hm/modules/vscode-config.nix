@@ -48,36 +48,31 @@ let
 
   matugenThemeExtensionPath = "${matugenThemeExtension}/share/vscode/extensions/${matugenThemeExtension.passthru.vscodeExtUniqueId}";
 
-  vscodeMarketplaceExtensions = with pkgs.vscode-marketplace; [
+  sharedExtensions = with pkgs.vscode-extensions; [
+    catppuccin.catppuccin-vsc-icons
+    yoavbls.pretty-ts-errors
+    gruntfuggly.todo-tree
+    bradlc.vscode-tailwindcss
+    esbenp.prettier-vscode
+    biomejs.biome
+    lokalise.i18n-ally
+    dbaeumer.vscode-eslint
+    aaron-bond.better-comments
+    docker.docker
+    ms-azuretools.vscode-containers
+    ms-vscode-remote.remote-containers
+    jnoortheen.nix-ide
+    usernamehw.errorlens
+    oxc.oxc-vscode
   ];
 
-  sharedExtensions =
-    (with pkgs.vscode-extensions; [
-      catppuccin.catppuccin-vsc-icons
-      yoavbls.pretty-ts-errors
-      gruntfuggly.todo-tree
-      bradlc.vscode-tailwindcss
-      esbenp.prettier-vscode
-      biomejs.biome
-      lokalise.i18n-ally
-      dbaeumer.vscode-eslint
-      aaron-bond.better-comments
-      docker.docker
-      ms-azuretools.vscode-containers
-      ms-vscode-remote.remote-containers
-      jnoortheen.nix-ide
-      usernamehw.errorlens
-      oxc.oxc-vscode
-    ])
-    ++ vscodeMarketplaceExtensions;
-
-  sharedPackages = [
-    pkgs.biome
-  ];
+  editorFont =
+    "'Cascadia Code NF', 'Google Sans Code NF', 'Droid Sans Mono', 'monospace', monospace";
+  terminalFont =
+    "'CaskaydiaCove NF', 'Cascadia Code NF', 'Google Sans Code NF', 'Droid Sans Mono', 'monospace', monospace";
 
   sharedSettings = {
-    "editor.fontFamily" =
-      "'Cascadia Code NF', 'Google Sans Code NF', 'Droid Sans Mono', 'monospace', monospace";
+    "editor.fontFamily" = editorFont;
     "editor.fontWeight" = "400";
     "editor.fontLigatures" = "'ss01', 'ss02', 'ss19', 'ss20', 'zero'";
     "editor.smoothScrolling" = true;
@@ -133,8 +128,7 @@ let
 
     "terminal.integrated.smoothScrolling" = true;
     "terminal.integrated.fontLigatures.enabled" = true;
-    "terminal.integrated.fontFamily" =
-      "'CaskaydiaCove NF', 'Cascadia Code NF', 'Google Sans Code NF', 'Droid Sans Mono', 'monospace', monospace";
+    "terminal.integrated.fontFamily" = terminalFont;
     "terminal.external.linuxExec" = "kitty";
     "terminal.integrated.cursorBlinking" = true;
     "terminal.integrated.enableVisualBell" = true;
@@ -143,8 +137,7 @@ let
     "terminal.integrated.suggest.enabled" = true;
     "terminal.integrated.defaultLocation" = "editor";
 
-    "debug.console.fontFamily" =
-      "'Cascadia Code NF', 'Google Sans Code NF', 'Droid Sans Mono', 'monospace', monospace";
+    "debug.console.fontFamily" = editorFont;
 
     "scm.defaultViewMode" = "tree";
     "search.defaultViewMode" = "tree";
@@ -171,19 +164,9 @@ let
     "javascript.preferences.importModuleSpecifier" = "non-relative";
     "javascript.suggest.autoImports" = true;
 
-    "tsEssentialPlugins.patchOutline" = true;
-    "tsEssentialPlugins.displayAdditionalInfoInCompletions" = true;
-    "tsEssentialPlugins.enableFileDefinitions" = true;
-    "tsEssentialPlugins.enableVueSupport" = true;
-
-    "typescriptExplorer.typeTree.meta.typeArguments.includeInFunctions" = true;
-    "typescriptExplorer.typeTree.readonly.enable" = true;
-    "typescriptExplorer.errorMessages.showDialogue" = true;
-
     "remote.autoForwardPortsSource" = "hybrid";
 
     "update.releaseTrack" = "stable";
-    "database-client.autoSync" = true;
     "makefile.configureOnOpen" = true;
     "json.schemaDownload.enable" = true;
     "diffEditor.ignoreTrimWhitespace" = false;
@@ -232,7 +215,6 @@ let
 in
 {
   inherit
-    sharedPackages
     sharedExtensions
     sharedSettings
     nixdServerSettings

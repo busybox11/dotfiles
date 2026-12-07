@@ -6,26 +6,14 @@ import qs.components
 Monitor {
   id: root
 
-  property string backend: ""
-  property string sysfsPath: ""
   property int intelCol: -1
-
   property bool nvidiaMode: Quickshell.env("HYPR_GPU_MODE") === "nvidia"
-  property bool dualGpu: false
 
-  onNvidiaModeChanged: {
-    if (root.nvidiaMode)
-      root.backend = "nvidia";
-  }
+  readonly property string backend: nvidiaMode ? "nvidia" : GpuPaths.utilBackend
+  readonly property string sysfsPath: GpuPaths.utilSysfsPath
+  readonly property bool dualGpu: GpuPaths.dualGpu
 
-  Component.onCompleted: {
-    if (root.nvidiaMode)
-      root.backend = "nvidia";
-  }
-
-  icon: root.dualGpu
-        ? (root.nvidiaMode ? "󰢮" : "")
-        : "󰇄"
+  icon: dualGpu ? (nvidiaMode ? "󰢮" : "") : "󰇄"
   style: "graph"
 
   function parseBusy(text) {
@@ -38,39 +26,15 @@ Monitor {
     const cols = String(line).trim().split(",");
     if (cols.length < 2)
       return;
-
     if (root.intelCol < 0) {
       const i = cols.findIndex(c => /RCS|Render/i.test(c));
       root.intelCol = i >= 0 ? i : 6;
       if (i >= 0)
         return;
     }
-
     const val = Number(cols[root.intelCol]);
     if (!Number.isNaN(val))
       root.pushSample(val);
-  }
-
-  Process {
-    command: ["bash", Quickshell.shellPath("scripts/gpu-power-paths.sh")]
-    running: true
-    stdout: StdioCollector {
-      onStreamFinished: {
-        const lines = String(this.text).split("\n");
-        root.dualGpu = lines[3]?.trim() === "yes";
-        if (root.nvidiaMode)
-          return;
-        const out = lines[4]?.trim() ?? "";
-        const i = out.indexOf(":");
-        if (i > 0) {
-          root.backend = out.slice(0, i);
-          root.sysfsPath = out.slice(i + 1);
-        } else {
-          root.backend = out || "nvidia";
-          root.sysfsPath = "";
-        }
-      }
-    }
   }
 
   FileView {

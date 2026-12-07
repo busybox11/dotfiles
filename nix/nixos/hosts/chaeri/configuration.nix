@@ -56,22 +56,12 @@
 
   hardware.i2c.enable = true;
 
-  # CO only; TDP via ./power-profiles.nix. No iGPU CO on Strix (ryzenadj 0.19).
   services.ryzen-co = {
     enable = true;
     curveOptimizerMv = -30;
-    applyPowerLimits = false;
   };
 
-  boot.extraModulePackages = [
-    config.boot.kernelPackages.ryzen-smu
-  ]
-  ++ lib.optionals (lib.versionOlder config.boot.kernelPackages.kernel.version "7.3") [
-    (config.boot.kernelPackages.callPackage ./asus-armoury-h7606.nix { })
-  ];
-  boot.blacklistedKernelModules =
-    lib.optionals (lib.versionOlder config.boot.kernelPackages.kernel.version "7.3")
-      [ "asus-armoury" ];
+  boot.extraModulePackages = [ config.boot.kernelPackages.ryzen-smu ];
 
   boot.extraModprobeConfig = ''
     options nvidia NVreg_RegistryDwords="RMUseSwI2c=0x01;RMI2cSpeed=100"
@@ -122,21 +112,14 @@
     };
   };
 
-  boot.kernelModules = lib.mkForce (
-    [
-      "kvm-amd"
-      "nvidia_uvm"
-      "i2c-dev"
-      "uinput"
-      "ryzen_smu"
-    ]
-    ++ lib.optionals (lib.versionOlder config.boot.kernelPackages.kernel.version "7.3") [
-      "asus-armoury-h7606"
-    ]
-    ++ lib.optionals (lib.versionAtLeast config.boot.kernelPackages.kernel.version "7.3") [
-      "asus-armoury"
-    ]
-  );
+  boot.kernelModules = lib.mkForce [
+    "kvm-amd"
+    "nvidia_uvm"
+    "i2c-dev"
+    "uinput"
+    "ryzen_smu"
+    "asus-armoury"
+  ];
 
   specialisation.nvidia.configuration = {
     system.nixos.tags = [ "nvidia" ];
@@ -152,24 +135,17 @@
 
     services.displayManager.defaultSession = lib.mkForce "hyprland-uwsm-nvidia";
 
-    boot.kernelModules = lib.mkForce (
-      [
-        "kvm-amd"
-        "nvidia"
-        "nvidia_modeset"
-        "nvidia_drm"
-        "nvidia_uvm"
-        "i2c-dev"
-        "uinput"
-        "ryzen_smu"
-      ]
-      ++ lib.optionals (lib.versionOlder pkgs.linuxPackages_zen.kernel.version "7.3") [
-        "asus-armoury-h7606"
-      ]
-      ++ lib.optionals (lib.versionAtLeast pkgs.linuxPackages_zen.kernel.version "7.3") [
-        "asus-armoury"
-      ]
-    );
+    boot.kernelModules = lib.mkForce [
+      "kvm-amd"
+      "nvidia"
+      "nvidia_modeset"
+      "nvidia_drm"
+      "nvidia_uvm"
+      "i2c-dev"
+      "uinput"
+      "ryzen_smu"
+      "asus-armoury"
+    ];
     hardware.nvidia-container-toolkit.enable = true;
     virtualisation.docker.daemon.settings.features.cdi = true;
   };

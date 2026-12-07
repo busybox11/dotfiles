@@ -43,8 +43,6 @@ in
     })
   ];
 
-  home.packages = vscodeConfig.sharedPackages;
-
   programs.antigravity-ide = {
     enable = true;
     package = scrollBounce.wrap pkgs.antigravity-ide {
