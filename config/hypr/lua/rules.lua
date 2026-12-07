@@ -12,7 +12,7 @@ layer({ name = "bubbles", match = { namespace = "class:(bubbles.scr)" }, blur = 
 layer({ name = "control-center", match = { namespace = "(swaync-control-center|quickshell-notifications-center)" }, blur = true, dim_around = true, ignore_alpha = 0.1 })
 layer({ name = "notifications", match = { namespace = "(swaync-notification-window|quickshell-notifications)" }, blur = true, animation = "slide", ignore_alpha = 0.25 })
 layer({ name = "osd", match = { namespace = "^(swayosd|quickshell-osd)$" }, blur = true, ignore_alpha = 0.3, above_lock = 2 })
-layer({ name = "selection", match = { namespace = "^(hyprpicker|selection)$" }, no_anim = true })
+layer({ name = "selection", match = { namespace = "^(hyprpicker|hyprscreenshot|selection)$" }, no_anim = true })
 layer({ name = "wallpaper", match = { namespace = "^(hyprpaper|wallpaper)$" }, animation = "popin 80%" })
 layer({ name = "bars", match = { namespace = "^(waybar|eww|quickshell)$" }, blur = true, ignore_alpha = 0.9 })
 
@@ -56,7 +56,7 @@ window({ name = "errored-window", match = { tag = "bell" }, border_color = color
 window({ name = "urgent-window", match = { tag = "urgent" }, border_color = colors.error_container .. " " .. colors.error_container })
 window({
   name = "vicinae",
-  match = { class = "vicinae" },
+  match = { class = "vicinae", initial_title = "^Vicinae Launcher$" },
   float = true,
   stay_focused = true,
   dim_around = true,
@@ -87,9 +87,6 @@ window({
   name = "bitwarden",
   match = { class = "chrome-nngceckbapebfimnlniiiahkandclblb-Default" },
   float = true,
-  -- for some reason the initial paint renders only 480px width, transparent after or cuts if lesser than 480
-  -- the window properly rerenders with the right size if it is manually resized
-  -- good enough workaround for now
   size = "480 800",
   center = true,
   dim_around = true,
@@ -112,7 +109,6 @@ hl.on("window.title", function(w)
       hl.dispatch(hl.dsp.window.set_prop({ prop = "dim_around", value = "true", window = w }))
   end
 end)
-
 
 local barMonitor
 local barGapsRule

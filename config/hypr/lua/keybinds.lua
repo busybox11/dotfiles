@@ -4,7 +4,7 @@ local mainMod = "SUPER"
 local mainModShift = "SUPER + SHIFT"
 local osdBright = "~/.config/quickshell/scripts/brightness"
 local osdCaps = "~/.config/quickshell/scripts/caps-osd"
-local shot = "bash ~/.config/hypr/scripts/hyprshot.sh"
+local shot = "bash ~/.config/hypr/scripts/screenshot.sh"
 
 local function exec(keys, command, opts)
   hl.bind(keys, hl.dsp.exec_cmd(command), opts)
@@ -98,14 +98,15 @@ hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 exec(mainMod .. " + SHIFT + F", "hyprctl dispatch fullscreenstate 0 3")
 exec("CTRL + META + ALT + SHIFT + L", "xdg-open https://www.linkedin.com/", { locked = true })
 
-exec(mainMod .. " + PRINT", shot .. " '-m window -s'")
-exec(mainModShift .. " + PRINT", shot .. " '-m window -s'")
-exec("PRINT", shot .. " '--freeze -m output'")
-exec("SHIFT + PRINT", shot .. " '-m active -m output'")
-exec("META + CTRL + SHIFT + S", shot .. " '--freeze -m output -s' '󰉏  saved'")
-exec("CTRL + PRINT", shot .. " '-m region -s'")
-exec("CTRL + SHIFT + PRINT", shot .. " '-m region -s'")
-exec("META + SHIFT + S", shot .. " '-m region -s' '  copied'")
+exec(mainMod .. " + PRINT", shot .. " active")
+exec(mainModShift .. " + PRINT", shot .. " active")
+exec("PRINT", shot .. " output")
+exec("SHIFT + PRINT", shot .. " output")
+exec("CTRL + PRINT", shot .. " area")
+exec("CTRL + SHIFT + PRINT", shot .. " area")
+exec("META + SHIFT + S", shot .. " area")
+exec("META + CTRL + SHIFT + S", shot .. " area")
+exec("META + SHIFT + R", "bash ~/.config/hypr/scripts/region2.sh")
 exec("META + F1", "~/.config/hypr/scripts/gamemode.sh")
 exec(mainModShift .. " + F1", "hyprctl reload")
 

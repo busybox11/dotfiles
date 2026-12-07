@@ -6,7 +6,7 @@ hl.config({
     gaps_out = 8,
     border_size = 2,
     resize_on_border = true,
-    allow_tearing = false,
+    allow_tearing = true,
     layout = "dwindle",
     col = {
       active_border = colors.active_border,
@@ -33,7 +33,7 @@ hl.config({
       brightness = 0.5,
       enabled = true,
       size = 8,
-      passes = 3,
+      passes = 2,
       popups = true,
       popups_ignorealpha = 0.5,
       xray = false,

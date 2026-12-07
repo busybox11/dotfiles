@@ -42,6 +42,10 @@ set_env({
 	XDG_SESSION_DESKTOP = "Hyprland",
 	XDG_SESSION_TYPE = "wayland",
 
+	XDG_SCREENSHOTS_DIR = os.getenv("HOME") .. "/Pictures/Screenshots",
+	DEFAULT_TARGET_DIR = os.getenv("HOME") .. "/Pictures/Screenshots",
+	DATE_FORMAT = "%Y-%m-%d-%H%M%S",
+
 	MOZ_ENABLE_WAYLAND = "1",
 	ELECTRON_OZONE_PLATFORM_HINT = "auto",
 	ELECTRON_ENABLE_FEATURES = "ElasticOverscroll,TouchpadOverscrollHistoryNavigation",
@@ -56,12 +60,25 @@ local function amd_igpu_primary()
 		LIBVA_DRIVER_NAME = "radeonsi",
 		GBM_BACKEND = "drm",
 	}
-	-- Skip AQ_DRM_DEVICES until udev symlinks exist
-	local f = io.open("/dev/dri/amd-igpu", "r")
-	if f then
-		f:close()
-		-- nvidia dGPU listed but not used if disabled / hidden by cardwire
-		profile.AQ_DRM_DEVICES = "/dev/dri/amd-igpu:/dev/dri/nvidia-dgpu"
+	if os.getenv("HYPR_GPU_MODE") == "nvidia" then
+		profile.__NV_PRIME_RENDER_OFFLOAD = "1"
+		profile.__GLX_VENDOR_LIBRARY_NAME = "nvidia"
+		profile.__EGL_VENDOR_LIBRARY_FILENAMES =
+			"/run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json:"
+			.. "/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json"
+		profile.LIBVA_DRIVER_NAME = "nvidia"
+		profile.NVD_BACKEND = "direct"
+		profile.MOZ_DISABLE_RDD_SANDBOX = "1"
+		profile.__GL_SHADER_DISK_CACHE = "1"
+		profile.__GL_SHADER_DISK_CACHE_SIZE = "512"
+		profile.__GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1"
+	else
+		profile.__GLX_VENDOR_LIBRARY_NAME = "mesa"
+		profile.__EGL_VENDOR_LIBRARY_FILENAMES =
+			"/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json"
+		profile.VK_DRIVER_FILES =
+			"/run/opengl-driver/share/vulkan/icd.d/radeon_icd.x86_64.json"
+		profile.VK_ICD_FILENAMES = profile.VK_DRIVER_FILES
 	end
 	return profile
 end

@@ -7,22 +7,22 @@ return {
 		config = function()
 			require("mini.base16").setup({
 				palette = {
-					base00 = "#181215",
-					base01 = "#120c10",
-					base02 = "#201a1e",
-					base03 = "#4f444a",
-					base04 = "#d2c2ca",
-					base05 = "#eddfe4",
-					base06 = "#362e32",
-					base07 = "#3f373b",
+					base00 = "#161217",
+					base01 = "#110d12",
+					base02 = "#1f1a1f",
+					base03 = "#4c444c",
+					base04 = "#cfc3cd",
+					base05 = "#eae0e7",
+					base06 = "#342f34",
+					base07 = "#3d373d",
 
 					base08 = "#ff7666",
-					base09 = "#f09875",
-					base0A = "#ca9bb5",
-					base0B = "#f174c5",
-					base0C = "#d2a693",
-					base0D = "#cc99be",
-					base0E = "#bea7b5",
+					base09 = "#ed8078",
+					base0A = "#c1a1c4",
+					base0B = "#d37fe6",
+					base0C = "#c99f9c",
+					base0D = "#bf9bca",
+					base0E = "#b9a9bc",
 					base0F = "#ff6670",
 				},
 
@@ -30,13 +30,13 @@ return {
 			})
 
 			vim.api.nvim_set_hl(0, "NeoTreeTabInactive", {
-				bg = "#181215",
-				fg = "#c89dac",
+				bg = "#161217",
+				fg = "#c1a4b8",
 			})
 
 			vim.api.nvim_set_hl(0, "NeoTreeTabActive", {
-				bg = "#120c10",
-				fg = "#f174c5",
+				bg = "#110d12",
+				fg = "#d37fe6",
 			})
 		end,
 	},

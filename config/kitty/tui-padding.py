@@ -12,7 +12,6 @@ TUI_COMMANDS = frozenset(
         "btop",
         "top",
         "opencode",
-        "opencode2",
         "lazygit",
         "gitui",
     }

@@ -1,5 +1,3 @@
--- Hyprland 0.55+ Lua config.
--- Temporary standalone config: hardcoded from conf/*.conf (nix module disabled).
 
 local modules = {
   "lua/colors",

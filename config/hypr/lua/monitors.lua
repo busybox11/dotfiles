@@ -21,18 +21,16 @@ local is_chaeri = hostname == "chaeri"
 local AOC_CU34 = "desc:AOC CU34G2XP 1Q1Q7HA012666"
 local CHAERI_EDP = "desc:Samsung Display Corp. ATNA60HR07-0"
 
--- home monitors
--- HP 23" | AOC 34" | chaeri eDP
 hl.monitor({ output = "desc:Hewlett Packard HP E232 3CQ6030YX6", mode = "1920x1080@60", position = "0x0", scale = 1 })
 hl.monitor({
 	output = AOC_CU34,
-	mode = is_chaeri and "3440x1440@144" or "3440x1440@180",
+	mode = "3440x1440@180",
 	position = "1920x0",
 	scale = 1,
 	bitdepth = 10,
+	cm = "srgb",
 })
 
--- work monitors
 hl.monitor({
 	output = "desc:LG Display 0x0738",
 	mode = "1920x1080@120",
@@ -47,29 +45,45 @@ hl.monitor({
 hl.monitor({
 	output = "desc:Philips Consumer Electronics Company 222S9 UK02435068302",
 	mode = "1920x1080@75",
-	position = "1920x0",
 })
 hl.monitor({
 	output = "desc:Dell Inc. DELL E2210H D553R0961DJU",
 	mode = "1920x1080@60",
-	position = "3840x0",
 })
 
--- sunshine monitors
 hl.monitor({ output = "tablet", mode = "2944x1840@120", position = "auto", scale = 1.6 })
 hl.monitor({ output = "laptop", mode = "2560x1440@165", position = "0x0", scale = 1 })
 hl.monitor({ output = "work", mode = "1920x1080@120", position = "auto", scale = 1 })
 
--- fallbacks
--- hl.monitor({ output = "eDP-1", mode = "2560x1440@165.00301", position = "0x0", scale = 1, bitdepth = 8, vrr = 1 })
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 hl.monitor({ output = "Unknown-1", disabled = true })
 
--- chaeri eDP: 1.333 when AOC is docked, 1.2 solo
 if is_chaeri then
-	local scale_with_aoc = 1.333
+	local scale_with_aoc = 1.3333
 	local scale_solo = 1.2
-	local last_scale
+	local last_key
+
+	local function read_trimmed(path)
+		local f = io.open(path, "r")
+		if not f then
+			return nil
+		end
+		local val = f:read("*l")
+		f:close()
+		return val and val:match("^%s*(.-)%s*$")
+	end
+
+	local function desired_edp_hz(aoc)
+		if aoc then
+			return "120"
+		end
+		local online = read_trimmed("/sys/class/power_supply/ACAD/online")
+		local profile = read_trimmed("/sys/firmware/acpi/platform_profile")
+		if online ~= "1" and profile == "quiet" then
+			return "60"
+		end
+		return "120"
+	end
 
 	local function aoc_connected()
 		local needle = AOC_CU34:match("^desc:(.+)$")
@@ -81,20 +95,28 @@ if is_chaeri then
 		return false
 	end
 
+	local function nvidia_session()
+		return os.getenv("HYPR_GPU_MODE") == "nvidia"
+	end
+
 	local function apply_chaeri_edp()
-		local scale = aoc_connected() and scale_with_aoc or scale_solo
-		if scale == last_scale then
+		local aoc = aoc_connected()
+		local scale = aoc and scale_with_aoc or scale_solo
+		local hz = desired_edp_hz(aoc)
+		local key = scale .. "@" .. hz
+		if key == last_key then
 			return
 		end
-		last_scale = scale
+		last_key = key
+		local vrr = nvidia_session() and 0 or 2
 		hl.monitor({
 			output = CHAERI_EDP,
-			mode = "2880x1800@120",
+			mode = "2880x1800@" .. hz,
 			position = "5360x0",
 			scale = scale,
 			bitdepth = 10,
-			vrr = 1,
-			cm = "dcip3",
+			vrr = vrr,
+			cm = "srgb",
 		})
 	end
 
@@ -110,7 +132,7 @@ if is_chaeri then
 	hl.on("monitor.removed", schedule_chaeri_edp)
 	hl.on("hyprland.start", schedule_chaeri_edp)
 	hl.on("config.reloaded", function()
-		last_scale = nil
+		last_key = nil
 		schedule_chaeri_edp()
 	end)
 
