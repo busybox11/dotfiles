@@ -1,4 +1,3 @@
-# Merges flake-local config (nix/local.nix) into home-manager.
 {
   local,
   flakeHost,
@@ -18,9 +17,9 @@ in
   appearance = lib.mkMerge [
     {
       matugen.enable = lib.mkDefault true;
-      wallpaper = lib.mkDefault "wallpapers/full-moon-clouds-pink-sky-scenic-aesthetic-2880x1800-1653-darken.png";
+      wallpaper = lib.mkDefault "wallpapers/d308f42fb9554fb536f4ec55e1ea1358-dithered.png";
     }
-    (local.appearance or { })
+    (lib.mkDefault (local.appearance or { }))
     (hostLocal.appearance or { })
   ];
 

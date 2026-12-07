@@ -6,11 +6,9 @@
 }:
 {
   imports = [
-    ../../common/nix-settings.nix
+    (import ../../common/nix-settings.nix { isHM = true; })
     ../modules
   ];
 
-  # Standalone HM generates ~/.config/nix/nix.conf from nix.settings and
-  # needs a package. Nested HM inherits this from NixOS.
   nix.package = lib.mkIf (!nestedInNixOS) pkgs.lix;
 }

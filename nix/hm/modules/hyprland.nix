@@ -1,6 +1,7 @@
 {
   config,
   dotfilesPath,
+  hyprscreenshot,
   pkgs,
   ...
 }:
@@ -8,18 +9,23 @@
   home.file.".config/hypr".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/config/hypr";
   home.file.".config/uwsm".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/config/uwsm";
 
-  programs.hyprshot = {
-    enable = true;
-  };
+  home.file.".local/share/wayland-sessions/hyprland-nvidia.desktop".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/config/uwsm/hyprland-nvidia.desktop";
 
   programs.quickshell = {
     enable = true;
   };
   home.file.".config/quickshell".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/config/quickshell";
-  home.packages = with pkgs; [
-    qt6.qt5compat
-    wtype
+
+  home.file."Pictures/Screenshots/.keep".text = "";
+  home.packages = [
+    pkgs.qt6.qt5compat
+    pkgs.wtype
+    hyprscreenshot.packages.${pkgs.stdenv.hostPlatform.system}.hyprscreenshot
+    # still used by quickshell color sampling
+    pkgs.grim
+    pkgs.wl-clipboard
   ];
 
   home.file."Pictures/wallpapers".source =

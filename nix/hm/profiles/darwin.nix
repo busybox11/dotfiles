@@ -4,4 +4,6 @@
   imports = [
     ../modules/darwin
   ];
+
+  programs.t3code.withDesktop = true;
 }

@@ -13,21 +13,8 @@ let
       nestedInNixOS
       ;
   };
-  cursorBase =
-    (pkgs.code-cursor.override { commandLineArgs = "--scroll-bounce"; }).overrideAttrs (old: {
-      postInstall =
-        (old.postInstall or "")
-        + ''
-          for f in $(find $out/lib/cursor/resources/app -type f -name "*.js" | xargs grep -l "additionalArguments" 2>/dev/null || true); do
-            sed -i 's/additionalArguments:\s*\[/additionalArguments:["--scroll-bounce",/' "$f" || true
-          done
-          for f in $(find $out/lib/cursor/resources/app -type f -name "*.js" | xargs grep -l "inertialScroll" 2>/dev/null || true); do
-            sed -i 's/"inertialScroll",!1/"inertialScroll",!0/g' "$f" || true
-            sed -i 's/inertialScroll:typeof s\.inertialScroll<"u"?s\.inertialScroll:!1/inertialScroll:typeof s.inertialScroll<"u"?s.inertialScroll:!0/g' "$f" || true
-            sed -i -E 's/&&![a-zA-Z0-9_]+\.isPhysicalMouseWheel\(\)//g' "$f" || true
-          done
-        '';
-    });
+  scrollBounce = import ../lib/scroll-bounce.nix { };
+  cursorBase = scrollBounce.wrap pkgs.code-cursor { };
 in
 {
   home.packages = vscodeConfig.sharedPackages;

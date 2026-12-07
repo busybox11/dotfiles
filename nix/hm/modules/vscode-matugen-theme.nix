@@ -15,13 +15,16 @@ let
     ) "${config.home.homeDirectory}/.vscode/extensions")
     (lib.optional (config.programs.cursor.enable or false
     ) "${config.home.homeDirectory}/.cursor/extensions")
+    (lib.optional (config.programs.antigravity-ide.enable or false
+    ) "${config.home.homeDirectory}/.antigravity-ide/extensions")
   ];
 
   activationAfter = [
     "writeBoundary"
   ]
   ++ lib.optional (config.programs.vscode.enable or false) "vscodeProfiles"
-  ++ lib.optional (config.programs.cursor.enable or false) "cursorProfiles";
+  ++ lib.optional (config.programs.cursor.enable or false) "cursorProfiles"
+  ++ lib.optional (config.programs.antigravity-ide.enable or false) "antigravity-ideProfiles";
 
   installScript = pkgs.writeShellScript "install-matugen-vscode-theme" ''
     set -euo pipefail

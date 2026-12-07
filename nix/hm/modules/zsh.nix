@@ -72,7 +72,7 @@ in
 
       COMPLETION_WAITING_DOTS = "true";
 
-      NH_FLAKE = "path:${dotfilesPath}";
+      NH_FLAKE = dotfilesPath;
     };
 
     initContent = lib.mkMerge [

@@ -1,6 +1,7 @@
 { pkgs, ... }:
+let
+  inherit (import ../chromium-features.nix) wrap;
+in
 {
-  home.packages = with pkgs; [
-    cider-2
-  ];
+  home.packages = [ (wrap pkgs pkgs.cider-2) ];
 }

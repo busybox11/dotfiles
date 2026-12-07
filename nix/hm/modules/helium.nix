@@ -6,7 +6,7 @@
   ...
 }:
 let
-  inherit (import ../chromium-features.nix) flag;
+  inherit (import ../chromium-features.nix) flags;
   inherit (import ../../common/chromium-policies.nix)
     extensionIds
     heliumPolicies
@@ -20,7 +20,7 @@ in
   programs.helium = lib.mkIf isLinux {
     enable = true;
     package = pkgs.helium;
-    flags = [ flag ];
+    inherit flags;
     policies = heliumPolicies;
   };
 

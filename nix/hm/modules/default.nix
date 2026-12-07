@@ -9,8 +9,11 @@
     ./git.nix
     ./vscode.nix
     ./cursor.nix
+    ./antigravity-ide.nix
+    ./zed.nix
     ./fonts.nix
     ./btop.nix
     ./easyeffects.nix
+    ./t3code.nix
   ];
 }

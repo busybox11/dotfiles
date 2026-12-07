@@ -2,14 +2,14 @@
   pkgs,
   flakeHost ? null,
   nestedInNixOS ? false,
+  flakeRoot ? "\${workspaceFolder}",
 }:
 let
   lib = pkgs.lib;
 
-  # only enable hm / nixos options on dotfiles workspace
   nixdServerSettings =
     let
-      flakeExpr = host: "(builtins.getFlake \"\${workspaceFolder}\").${host}";
+      flakeExpr = host: "(builtins.getFlake \"${flakeRoot}\").${host}";
       options =
         lib.optionalAttrs (flakeHost != null && nestedInNixOS) {
           nixos = {
@@ -35,8 +35,6 @@ let
     };
 in
 let
-  # Writes generated themes at runtime; installed as a mutable copy (see vscode-matugen-theme.nix).
-  # Not yet in pkgs.vscode-marketplace; switch to buildVscodeMarketplaceExtension from there once indexed.
   matugenThemeExtension = pkgs.vscode-utils.buildVscodeMarketplaceExtension {
     mktplcRef = {
       publisher = "haikalllp";
@@ -50,9 +48,7 @@ let
 
   matugenThemeExtensionPath = "${matugenThemeExtension}/share/vscode/extensions/${matugenThemeExtension.passthru.vscodeExtUniqueId}";
 
-  # pkgs.vscode-marketplace.* — versions track nix-vscode-extensions on flake update.
   vscodeMarketplaceExtensions = with pkgs.vscode-marketplace; [
-    # haikalllp.matugen-theme  # once indexed, move matugenThemeExtension here and drop mutable install
   ];
 
   sharedExtensions =
@@ -71,6 +67,7 @@ let
       ms-vscode-remote.remote-containers
       jnoortheen.nix-ide
       usernamehw.errorlens
+      oxc.oxc-vscode
     ])
     ++ vscodeMarketplaceExtensions;
 
@@ -229,6 +226,8 @@ let
     "nix.serverSettings" = {
       nixd = nixdServerSettings;
     };
+
+    "js/ts.tsserver.node.path" = "node";
   };
 in
 {
@@ -236,6 +235,7 @@ in
     sharedPackages
     sharedExtensions
     sharedSettings
+    nixdServerSettings
     matugenThemeExtension
     matugenThemeExtensionUniqueId
     matugenThemeExtensionPath

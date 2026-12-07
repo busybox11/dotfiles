@@ -38,6 +38,10 @@
     "extensions.autoDisableScopes" = 0;
     "browser.aboutConfig.showWarning" = false;
     "browser.search.suggest.enabled" = true;
+    "media.ffmpeg.vaapi.enabled" = true;
+    "media.hardware-video-decoding.force-enabled" = true;
+    "media.ffmpeg.vaapi.force-surface-zero-copy" = true;
+    "browser.sessionstore.interval" = 60000;
     "widget.dmabuf.force-enabled" = true;
     "font.name.monospace.x-western" = "Cascadia Code NF";
     "font.name.sans-serif.x-western" = "SF Pro Text";

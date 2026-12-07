@@ -18,21 +18,23 @@ with pkgs;
 
   coreutils-full
   brightnessctl
+  ddcutil
 
   ookla-speedtest
 
-  # code
   nixfmt
   statix
   nixd
   opencode
-  opencode2
+  antigravity-acp
   nodejs_latest
   pnpm
   bun
   direnv
 
-  # android platform tools (adb, fastboot)
+  mold
+  ccache
+
   android-tools
 
   gh
