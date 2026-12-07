@@ -7,11 +7,31 @@ import qs.components
 MouseArea {
   id: root
 
-  readonly property var workspace1: Hyprland.workspaces.values.find(w => w.id === 1) ?? null
+  // Hyprland 0.57+ events reshuffle the workspace model; bump this so the
+  // sorted id list is rebuilt after those events, not in socket order.
+  property int rev: 0
+  readonly property var workspace1: {
+    const _ = root.rev;
+    return Hyprland.workspaces.values.find(w => w.id === 1) ?? null;
+  }
+  readonly property var orderedIds: {
+    const _ = root.rev;
+    const ids = [];
+    for (const w of Hyprland.workspaces.values) {
+      if (w && w.id > 1)
+        ids.push(w.id);
+    }
+    ids.sort((a, b) => a - b);
+    return ids;
+  }
 
   implicitWidth: row.implicitWidth
   implicitHeight: 40
   acceptedButtons: Qt.NoButton
+
+  function workspaceById(id) {
+    return Hyprland.workspaces.values.find(w => w.id === id) ?? null;
+  }
 
   function withAlpha(hex, a) {
     const c = Qt.color(hex);
@@ -53,11 +73,32 @@ MouseArea {
     return 0.4;
   }
   
+  // Focus by addressable id. activate() sends the display name, and on
+  // Hyprland 0.57 a display name (the default_name icon) creates a new workspace.
   function switchWorkspace(target) {
+    const id = Number(target);
+    const numeric = Number.isInteger(id) && id > 0 && String(id) === String(target);
     if (Hyprland.usingLua) {
-      Hyprland.dispatch(`hl.dsp.focus({ workspace = ${target} })`);
+      if (numeric) {
+        Hyprland.dispatch(`hl.dsp.focus({ workspace = ${id} })`);
+      } else {
+        const escaped = String(target).replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+        Hyprland.dispatch(`hl.dsp.focus({ workspace = "${escaped}" })`);
+      }
+    } else if (numeric) {
+      Hyprland.dispatch(`workspace ${id}`);
     } else {
-      Hyprland.dispatch(`workspace ${target}`);
+      Hyprland.dispatch(`workspace name:${target}`);
+    }
+  }
+
+  Connections {
+    target: Hyprland
+
+    function onRawEvent(event) {
+      const n = event.name;
+      if (n.includes("workspace") || n.startsWith("focusedmon") || n.startsWith("activespecial"))
+        root.rev++;
     }
   }
 
@@ -100,25 +141,33 @@ MouseArea {
     }
 
     Repeater {
-      model: Hyprland.workspaces
+      model: root.orderedIds
 
       MouseArea {
         id: entry
 
-        required property HyprlandWorkspace modelData
+        required property var modelData
 
-        visible: modelData.id > 1
+        readonly property var workspace: {
+          const _ = root.rev;
+          return root.workspaceById(entry.modelData);
+        }
+
         implicitWidth: 26
         implicitHeight: 40
         anchors.verticalCenter: parent.verticalCenter
         cursorShape: Qt.PointingHandCursor
-        onClicked: modelData.activate()
+        onClicked: root.switchWorkspace(modelData)
 
         BarText {
           id: label
           anchors.centerIn: parent
-          text: entry.modelData.name
-          color: root.entryColor(entry.modelData, false)
+          text: {
+            const ws = entry.workspace;
+            const ipcName = ws?.lastIpcObject?.name ?? "";
+            return ipcName !== "" ? ipcName : (ws?.name || String(entry.modelData));
+          }
+          color: root.entryColor(entry.workspace, false)
         }
       }
     }

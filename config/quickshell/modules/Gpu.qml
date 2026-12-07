@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.components
@@ -9,7 +10,34 @@ Monitor {
   property string sysfsPath: ""
   property int intelCol: -1
 
-  icon: "󰇄"
+  property bool nvidiaMode: Quickshell.env("HYPR_GPU_MODE") === "nvidia"
+
+  property bool dualGpu: false
+
+  onNvidiaModeChanged: {
+    if (root.nvidiaMode)
+      root.backend = "nvidia";
+  }
+
+  Component.onCompleted: {
+    if (root.nvidiaMode)
+      root.backend = "nvidia";
+  }
+
+  Process {
+    command: ["bash", "-c",
+      "v=$(grep -rl 0x10de /sys/bus/pci/devices/*/vendor 2>/dev/null | head -1); " +
+      "a=$(grep -rl 0x1002 /sys/bus/pci/devices/*/vendor 2>/dev/null | head -1); " +
+      "[ -n \"$v\" ] && [ -n \"$a\" ] && echo yes || echo no"]
+    running: true
+    stdout: StdioCollector {
+      onStreamFinished: root.dualGpu = (String(this.text).trim() === "yes")
+    }
+  }
+
+  icon: root.dualGpu
+        ? (root.nvidiaMode ? "󰢮" : "")
+        : "󰇄"
   style: "graph"
 
   function parseBusy(text) {
@@ -45,7 +73,7 @@ Monitor {
          [ "$(cat "$p")" = "0x8086" ] && { printf intel; exit 0; }
        done
        printf nvidia`]
-    running: true
+    running: !root.nvidiaMode
     stdout: StdioCollector {
       onStreamFinished: {
         const out = String(this.text).trim();
