@@ -10,45 +10,81 @@
     ./hardware-configuration.nix
     ../../profiles/core.nix
     ../../profiles/graphical-laptop.nix
+    ../../modules/ryzen-co.nix
+    ./power-profiles.nix
     (import ./cpu-pinning.nix machine)
   ];
 
-  boot.loader.systemd-boot.enable = true;
+  boot.loader.grub.enable = false;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader.timeout = 5;
   boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  # systemd-boot as chainload fallback; rEFInd is the picker.
+  boot.loader.systemd-boot = {
+    enable = true;
+    configurationLimit = 2;
+  };
+
+  boot.refind = {
+    enable = true;
+    allowCoexistWithSystemdBoot = true;
+    shareSystemdBootKernels = true;
+    maxGenerations = 2;
+    timeout = 5;
+    theme = pkgs.mkRefindTheme {
+      name = "phamhuuloc";
+      src = ./refind/theme;
+    };
+    hideUI = [
+      "hints"
+      "arrows"
+    ];
+    showTools = [
+      "shutdown"
+      "reboot"
+      "firmware"
+    ];
+    extraDontScanDirs = [ "EFI/systemd" ];
+    extraEntries = [
+      {
+        name = "systemd-boot (fallback)";
+        loader = "\\EFI\\systemd\\systemd-bootx64.efi";
+      }
+    ];
+  };
 
   hardware.i2c.enable = true;
 
-  # ProArt H7606: dgpu_disable lives on DEVID 0x00090120, not 0x00090020
-  # OOT rebuild of asus-armoury only; drop once the patch is upstream
+  # CO only; TDP via ./power-profiles.nix. No iGPU CO on Strix (ryzenadj 0.19).
+  services.ryzen-co = {
+    enable = true;
+    curveOptimizerMv = -30;
+    applyPowerLimits = false;
+  };
+
   boot.extraModulePackages = [
+    config.boot.kernelPackages.ryzen-smu
+  ]
+  ++ lib.optionals (lib.versionOlder config.boot.kernelPackages.kernel.version "7.3") [
     (config.boot.kernelPackages.callPackage ./asus-armoury-h7606.nix { })
   ];
-  boot.blacklistedKernelModules = [ "asus-armoury" ];
+  boot.blacklistedKernelModules =
+    lib.optionals (lib.versionOlder config.boot.kernelPackages.kernel.version "7.3")
+      [ "asus-armoury" ];
 
   boot.extraModprobeConfig = ''
     options nvidia NVreg_RegistryDwords="RMUseSwI2c=0x01;RMI2cSpeed=100"
-    # s2idle suspend only
     options nvidia NVreg_EnableS0ixPowerManagement=1
+    options nvidia NVreg_UsePageAttributeTable=1
+    options nvidia NVreg_InitializeSystemMemoryAllocations=0
   '';
 
-  # amdgpu.dcdebugmask=0x400 disables Panel Replay only (keeps PSR for battery)
-  # Fixes the DC 3.2.378 Panel Replay hang; refresh may sag below 120Hz under
-  boot.kernelParams = [
-    "amdgpu.dcdebugmask=0x400"
-    # Force RBv2 for AOC 3440x1440: RB 772MHz@144 23.1Gbps 10bpc fits HBR3 without DSC
-    # video= syntax is <xres>x<yres>R@refresh (R before @)
-    "video=DP-9:3440x1440R@144"
-    "video=DP-1:3440x1440R@144"
-    "video=DP-2:3440x1440R@144"
-    # Also expose RB for 180 for DSC test (959MHz@180 needs DSC for 10bpc)
-    "video=DP-9:3440x1440R@180"
-    "video=DP-1:3440x1440R@180"
-    "video=DP-2:3440x1440R@180"
+  boot.kernelParams = lib.mkMerge [
+    [ "amdgpu.dcdebugmask=0x400" ]
+    (lib.mkAfter [ "pcie_aspm.policy=powersupersave" ])
   ];
 
-  # nvidia-open instead of nouveau; the nvidia module also blacklists
-  # nouveau/nvidiafb etc
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.nvidia = {
@@ -58,7 +94,23 @@
     powerManagement.finegrained = true;
     dynamicBoost.enable = true;
     nvidiaSettings = true;
-    package = config.boot.kernelPackages.nvidiaPackages.latest;
+    package =
+      let
+        base = config.boot.kernelPackages.nvidiaPackages.latest;
+      in
+      base
+      // {
+        open = base.open.overrideAttrs (old: {
+          patches =
+            (old.patches or [ ])
+            ++ [
+              ./patches/nvidia-open-defer-nvpcf-d3cold.patch
+            ]
+            ++ lib.optionals (lib.versionAtLeast config.boot.kernelPackages.kernel.version "7.3") [
+              ./patches/nvidia-open-rtd3-linux-7.3.patch
+            ];
+        });
+      };
 
     prime = {
       offload = {
@@ -70,33 +122,64 @@
     };
   };
 
-  boot.kernelModules = lib.mkForce [
-    "kvm-amd"
-    "asus-armoury-h7606"
-    "i2c-dev"
-    "uinput"
-  ];
+  boot.kernelModules = lib.mkForce (
+    [
+      "kvm-amd"
+      "nvidia_uvm"
+      "i2c-dev"
+      "uinput"
+      "ryzen_smu"
+    ]
+    ++ lib.optionals (lib.versionOlder config.boot.kernelPackages.kernel.version "7.3") [
+      "asus-armoury-h7606"
+    ]
+    ++ lib.optionals (lib.versionAtLeast config.boot.kernelPackages.kernel.version "7.3") [
+      "asus-armoury"
+    ]
+  );
 
   specialisation.nvidia.configuration = {
     system.nixos.tags = [ "nvidia" ];
 
-    # 0x610 = disable PSR + PSR-SU + Replay: locked true 120Hz on the iGPU
-    # Replaces the default 0x400 (which can sag below 120Hz under PSR)
+    boot.kernelPackages = lib.mkForce pkgs.linuxPackages_zen;
+
     boot.kernelParams = lib.mkForce [
       "amdgpu.dcdebugmask=0x610"
+      "amd_pstate=active"
+      "nvidia_drm.modeset=1"
+      "nvidia_drm.fbdev=1"
     ];
 
-    boot.kernelModules = lib.mkForce [
-      "nvidia"
-      "nvidia_modeset"
-      "nvidia_drm"
-      "nvidia_uvm"
-      "asus-armoury-h7606"
-      "i2c-dev"
-      "uinput"
-    ];
+    services.displayManager.defaultSession = lib.mkForce "hyprland-uwsm-nvidia";
+
+    boot.kernelModules = lib.mkForce (
+      [
+        "kvm-amd"
+        "nvidia"
+        "nvidia_modeset"
+        "nvidia_drm"
+        "nvidia_uvm"
+        "i2c-dev"
+        "uinput"
+        "ryzen_smu"
+      ]
+      ++ lib.optionals (lib.versionOlder pkgs.linuxPackages_zen.kernel.version "7.3") [
+        "asus-armoury-h7606"
+      ]
+      ++ lib.optionals (lib.versionAtLeast pkgs.linuxPackages_zen.kernel.version "7.3") [
+        "asus-armoury"
+      ]
+    );
     hardware.nvidia-container-toolkit.enable = true;
     virtualisation.docker.daemon.settings.features.cdi = true;
+  };
+
+  services.scx-loader = {
+    enable = true;
+    config = {
+      default_sched = "scx_lavd";
+      default_mode = "Auto";
+    };
   };
 
   services.cardwired = {
@@ -124,9 +207,11 @@
 
   services.tlp.enable = lib.mkForce false;
 
-  services.tuned = {
-    enable = true;
-  };
+  services.tuned.enable = false;
+
+  services.printing.enable = lib.mkForce false;
+
+  networking.modemmanager.enable = lib.mkForce false;
 
   services.asusd = {
     enable = true;
@@ -143,36 +228,30 @@
     };
   };
 
-  systemd.services.cpu-boost-by-power-source = {
-    description = "Enable CPU boost on AC, disable on battery";
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-    };
-    script = ''
-      if [ "$(cat /sys/class/power_supply/ACAD/online 2>/dev/null)" = "1" ]; then
-        echo 1 > /sys/devices/system/cpu/cpufreq/boost 2>/dev/null || true
-      else
-        echo 0 > /sys/devices/system/cpu/cpufreq/boost 2>/dev/null || true
-      fi
-    '';
-  };
+  environment.systemPackages = with pkgs; [
+    ryzenadj
+    config.boot.kernelPackages.turbostat
+    v4l-utils
+    # libvirt/KVM tooling for the pme-vm (ansible deployment path)
+    virt-manager
+    virt-viewer
+  ];
+
   services.udev.extraRules = ''
     KERNEL=="card[0-9]", KERNELS=="0000:65:00.0", SUBSYSTEM=="drm", SUBSYSTEMS=="pci", SYMLINK+="dri/amd-igpu"
     KERNEL=="card[0-9]", KERNELS=="0000:64:00.0", SUBSYSTEM=="drm", SUBSYSTEMS=="pci", SYMLINK+="dri/nvidia-dgpu"
-    SUBSYSTEM=="power_supply", ATTRS{type}=="Mains", RUN+="${pkgs.writeShellScript "cpu-boost-by-powersrc" ''
-      if [ "$(cat /sys/class/power_supply/ACAD/online 2>/dev/null)" = "1" ]; then
-        echo 1 > /sys/devices/system/cpu/cpufreq/boost 2>/dev/null || true
-      else
-        echo 0 > /sys/devices/system/cpu/cpufreq/boost 2>/dev/null || true
-      fi
-    ''}"
+    ACTION=="add|bind", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x040300", TEST=="power/control", ATTR{power/control}="auto"
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="3277", ATTR{idProduct}=="0059", TEST=="power/control", ATTR{power/control}="auto"
   '';
 
   services.howdy = {
     enable = true;
     control = "sufficient";
+    settings = {
+      core.suppress_unknown = true;
+      debug.end_report = true;
+      video.dark_threshold = 90;
+    };
   };
 
   networking.useDHCP = lib.mkDefault true;
@@ -180,6 +259,19 @@
   users.users.root.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXbYlSOvJuaxsDejRybBkLQwbA18fhTE3j1oIb1cR4K"
   ];
+
+  # libvirt / KVM: lets this host run the pme-vm (Ubuntu + minikube) used by the
+  # ansible deployment path (see docs/deploiement/vm-ansible.md). Lightweight:
+  # just the daemon + the default NAT network. Remove this block to disable.
+  virtualisation.libvirtd = {
+    enable = true;
+    qemu = {
+      package = pkgs.qemu_kvm;
+      runAsRoot = true;
+      swtpm.enable = true;
+    };
+  };
+  users.users.rain.extraGroups = lib.mkAfter [ "libvirtd" "kvm" ];
 
   system.stateVersion = "26.05";
 }

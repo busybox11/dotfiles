@@ -1,6 +1,5 @@
 { pkgs, ... }:
 {
-  # Headless server laptop: no lid action, blank console, keep panel off, auto-reboot on hang.
   boot.kernelParams = [
     "consoleblank=300"
     "video=eDP-1:d" # disconnect internal panel; GPU still available for VA-API/GL
@@ -14,8 +13,9 @@
     WatchdogDevice = "/dev/watchdog0";
   };
 
-  # Compressed RAM swap — no disk wear; enough headroom for remote-plasma OOM pressure.
   zramSwap.enable = true;
+
+  services.earlyoom.enableNotifications = false;
 
   services.xserver.xkb = {
     layout = "fr";
@@ -25,7 +25,6 @@
 
   networking.networkmanager.enable = true;
 
-  # Prefer Ethernet over WiFi (lower route metric = higher priority).
   networking.networkmanager.ensureProfiles.profiles = {
     ethernet-priority = {
       connection = {

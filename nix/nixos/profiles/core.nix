@@ -1,8 +1,9 @@
 { lib, pkgs, ... }:
 {
   imports = [
-    ../../common/nix-settings.nix
+    (import ../../common/nix-settings.nix { isHM = false; })
     ../modules/tailscale.nix
+    ../modules/oom-killer.nix
   ];
 
   nixpkgs.overlays = [
@@ -13,6 +14,15 @@
         nix-fast-build
         colmena
         ;
+    })
+
+    # cardwire 0.12.3 links against sqlite3, but its nixpkgs buildInputs omit
+    # sqlite. Fixed upstream in nixpkgs master; drop this once the input is
+    # bumped past that commit.
+    (final: prev: {
+      cardwire = prev.cardwire.overrideAttrs (old: {
+        buildInputs = (old.buildInputs or [ ]) ++ [ final.sqlite ];
+      });
     })
   ];
   nix.package = pkgs.lixPackageSets.stable.lix;
@@ -51,11 +61,10 @@
     ncurses
     xeyes
     ghostty.terminfo
+    kitty.terminfo
     just
     git-crypt
-    # JSON parsing for scripting
     jq
-    # Modern CLI utilities
     ripgrep
     fd
     fzf
@@ -63,18 +72,30 @@
     comma
   ];
 
-  # universal kitty and ghostty terminfo handling
-  environment.enableAllTerminfo = true;
+  environment.enableAllTerminfo = false;
 
   programs.zsh.enable = true;
   users.defaultUserShell = pkgs.zsh;
 
   services.openssh.enable = lib.mkDefault true;
 
-  # Key-only root SSH (no root password auth). Pair with users.users.root.openssh.authorizedKeys.* on each host.
   services.openssh.settings.PermitRootLogin = lib.mkDefault "prohibit-password";
 
   boot.supportedFilesystems = [ "ntfs" ];
+
+  boot.kernel.sysctl = {
+    "vm.max_map_count" = 262144;
+    "vm.vfs_cache_pressure" = 50;
+    "vm.dirty_ratio" = 10;
+    "vm.dirty_background_ratio" = 5;
+  };
+
+  services.fstrim.enable = true;
+
+  # Expose RAPL energy counters to unprivileged users (e.g. Quickshell Power monitor)
+  services.udev.extraRules = ''
+    SUBSYSTEM=="powercap", KERNEL=="intel-rapl:*", ACTION=="add|change", RUN+="${pkgs.coreutils}/bin/chmod 0444 /sys%p/energy_uj"
+  '';
 
   nix.gc = {
     automatic = true;

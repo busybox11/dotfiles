@@ -1,4 +1,3 @@
-# HM + primary user. flakeHost follows networking.hostName (= hostName).
 {
   hostName,
   username,
@@ -16,6 +15,11 @@
   helium-browser,
   vscode-server,
   twintail-nix,
+  grok-bot,
+  llm-agents,
+  hyprscreenshot,
+  hmFlake,
+  machine,
   ...
 }:
 {
@@ -34,6 +38,7 @@
   users.users.${username} = {
     isNormalUser = true;
     home = homeDirectory;
+    linger = lib.mkIf ((machine.hmProfile or "common") == "common") (lib.mkDefault true);
     extraGroups = [
       "wheel"
       "networkmanager"
@@ -44,18 +49,22 @@
   };
 
   services.flatpak.enable = true;
+  xdg.portal.enable = true;
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 
-  # mostly vscode remote ssh
   programs.nix-ld.enable = true;
 
   programs.nh = {
     enable = true;
-    flake = "path:${dotfilesPath}";
+    flake = dotfilesPath;
     clean = {
       enable = true;
       extraArgs = "--keep-since 7d --keep 5";
     };
   };
+
+  # nh.clean replaces nix.gc; keep only one to avoid conflict
+  nix.gc.automatic = lib.mkForce false;
 
   programs.steam.enable = true;
 
@@ -74,6 +83,10 @@
       helium-browser
       vscode-server
       twintail-nix
+      grok-bot
+      llm-agents
+      hyprscreenshot
+      hmFlake
       ;
     flakeHost = hostName;
     nestedInNixOS = true;
