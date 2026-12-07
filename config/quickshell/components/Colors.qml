@@ -58,6 +58,16 @@ Singleton {
     }
   }
 
+  function tone(c, a) {
+    const col = Qt.color(c);
+    return Qt.rgba(col.r, col.g, col.b, a);
+  }
+
+  function lighten(c, t) {
+    const col = Qt.color(c);
+    return Qt.rgba(col.r + (1 - col.r) * t, col.g + (1 - col.g) * t, col.b + (1 - col.b) * t, 1);
+  }
+
   function reload() {
     file.reload();
   }

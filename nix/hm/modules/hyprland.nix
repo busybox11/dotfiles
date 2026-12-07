@@ -3,6 +3,7 @@
   dotfilesPath,
   hyprscreenshot,
   pkgs,
+  machine ? { },
   ...
 }:
 {
@@ -23,11 +24,13 @@
     pkgs.qt6.qt5compat
     pkgs.wtype
     hyprscreenshot.packages.${pkgs.stdenv.hostPlatform.system}.hyprscreenshot
-    # still used by quickshell color sampling
     pkgs.grim
     pkgs.wl-clipboard
   ];
 
   home.file."Pictures/wallpapers".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/wallpapers";
+
+  # settings would write into the out-of-store hypr symlink; conf is in-repo.
+  services.hypridle.enable = machine.features.hypridle or false;
 }

@@ -133,7 +133,7 @@ Monitor {
       : nextGpu;
 
     if (root.popoutOpen)
-      popoutGraph.requestPaint();
+      powerPopout.requestPaint();
   }
 
   function sampleGpu() {
@@ -230,7 +230,7 @@ Monitor {
           next[next.length - 1] = v;
           root.gpuHistory = next;
           if (root.popoutOpen)
-            popoutGraph.requestPaint();
+            powerPopout.requestPaint();
         }
       }
     }
@@ -269,190 +269,30 @@ Monitor {
       if (root.popoutOpen) {
         root.sampleApu();
         root.sampleGpu();
-        popoutGraph.requestPaint();
+        powerPopout.requestPaint();
       }
     }
   }
 
-  PopupWindow {
-    id: popout
-    visible: root.popoutOpen && root.visible
-    anchor.item: root
-    anchor.edges: Edges.Bottom
-    anchor.gravity: Edges.Bottom
-    anchor.margins.top: 8
-    implicitWidth: 260
-    implicitHeight: popoutCol.implicitHeight + 24
-    color: "transparent"
-
-    Rectangle {
-      anchors.fill: parent
-      radius: 12
-      color: Colors.get("surface_container", "#1e1e2e")
-      border.width: 1
-      border.color: Colors.get("outline_variant", "#444444")
-
-      Column {
-        id: popoutCol
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.margins: 12
-        spacing: 10
-
-        Item {
-          width: parent.width
-          height: totalVal.implicitHeight
-          BarText {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Power Draw"
-            color: Colors.get("on_surface", "#ffffff")
-            font.weight: Font.DemiBold
-          }
-          BarText {
-            id: totalVal
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            text: `${root.value.toFixed(2)} W`
-            color: root.plotColor
-            font.weight: Font.Bold
-          }
-        }
-
-        Rectangle {
-          width: parent.width
-          height: 76
-          radius: 8
-          color: Colors.get("surface_container_low", "#181825")
-
-          PowerDrawChart {
-            id: popoutGraph
-            anchors.fill: parent
-            anchors.margins: 6
-            samples: root.history
-            apuHistory: root.apuHistory
-            gpuHistory: root.gpuHistory
-            maxSamples: root.maxSamples
-            critAt: root.critAt
-            plotColor: root.plotColor
-            apuColor: root.apuColor
-            gpuColor: root.gpuColor
-          }
-        }
-
-        Column {
-          width: parent.width
-          spacing: 4
-
-          Item {
-            width: parent.width
-            height: apuVal.implicitHeight
-            Row {
-              anchors.left: parent.left
-              anchors.verticalCenter: parent.verticalCenter
-              spacing: 6
-              Rectangle {
-                width: 7
-                height: 7
-                radius: 3.5
-                anchors.verticalCenter: parent.verticalCenter
-                color: root.apuColor
-              }
-              BarText {
-                text: "APU"
-                color: Colors.get("on_surface_variant", "#aaaaaa")
-              }
-            }
-            BarText {
-              id: apuVal
-              anchors.right: parent.right
-              anchors.verticalCenter: parent.verticalCenter
-              text: Number.isFinite(root.apuWatts) ? `${root.apuWatts.toFixed(2)} W` : "N/A"
-              color: Colors.get("on_surface", "#ffffff")
-            }
-          }
-
-          Item {
-            width: parent.width
-            height: gpuVal.implicitHeight
-            Row {
-              anchors.left: parent.left
-              anchors.verticalCenter: parent.verticalCenter
-              spacing: 6
-              Rectangle {
-                width: 7
-                height: 7
-                radius: 3.5
-                anchors.verticalCenter: parent.verticalCenter
-                color: root.gpuAwake ? Colors.warning : root.gpuColor
-              }
-              BarText {
-                text: "NVIDIA dGPU"
-                color: Colors.get("on_surface_variant", "#aaaaaa")
-              }
-            }
-            BarText {
-              id: gpuVal
-              anchors.right: parent.right
-              anchors.verticalCenter: parent.verticalCenter
-              text: {
-                if (Number.isFinite(root.gpuWatts) && root.gpuWatts > 0)
-                  return `${root.gpuWatts.toFixed(2)} W`;
-                if (root.gpuAwake)
-                  return root.nvidiaStatusPath.length === 0 ? "Awake (Blocked)" : "Awake";
-                return (root.nvidiaStatusPath.length > 0 || root.nvidiaProcPowerPath.length > 0)
-                  ? "D3cold"
-                  : "Off";
-              }
-              color: root.gpuAwake ? Colors.warning : Colors.get("on_surface", "#ffffff")
-            }
-          }
-
-          Item {
-            width: parent.width
-            height: miscVal.implicitHeight
-            BarText {
-              anchors.left: parent.left
-              anchors.verticalCenter: parent.verticalCenter
-              text: "Display + Misc"
-              color: Colors.get("on_surface_variant", "#aaaaaa")
-            }
-            BarText {
-              id: miscVal
-              anchors.right: parent.right
-              anchors.verticalCenter: parent.verticalCenter
-              text: Number.isFinite(root.miscWatts) ? `${root.miscWatts.toFixed(2)} W` : "N/A"
-              color: Colors.get("on_surface", "#ffffff")
-            }
-          }
-
-          Rectangle {
-            width: parent.width
-            height: 1
-            color: Colors.get("outline_variant", "#444444")
-            opacity: 0.5
-          }
-
-          Item {
-            width: parent.width
-            height: remVal.implicitHeight
-            BarText {
-              anchors.left: parent.left
-              anchors.verticalCenter: parent.verticalCenter
-              text: "Est. Remaining"
-              color: Colors.get("on_surface_variant", "#aaaaaa")
-            }
-            BarText {
-              id: remVal
-              anchors.right: parent.right
-              anchors.verticalCenter: parent.verticalCenter
-              text: root.remainingText
-              color: Colors.get("on_surface", "#ffffff")
-            }
-          }
-        }
-      }
-    }
+  PowerPopout {
+    id: powerPopout
+    anchorItem: root
+    open: root.popoutOpen
+    totalWatts: root.value
+    plotColor: root.plotColor
+    apuColor: root.apuColor
+    gpuColor: root.gpuColor
+    samples: root.history
+    apuHistory: root.apuHistory
+    gpuHistory: root.gpuHistory
+    maxSamples: root.maxSamples
+    critAt: root.critAt
+    apuWatts: root.apuWatts
+    gpuWatts: root.gpuWatts
+    miscWatts: root.miscWatts
+    gpuAwake: root.gpuAwake
+    nvidiaStatusPath: root.nvidiaStatusPath
+    nvidiaProcPowerPath: root.nvidiaProcPowerPath
+    remainingText: root.remainingText
   }
 }

@@ -87,6 +87,7 @@
       llm-agents
       hyprscreenshot
       hmFlake
+      machine
       ;
     flakeHost = hostName;
     nestedInNixOS = true;

@@ -44,7 +44,6 @@ let
     ++ (lib.optional ((machine.hmProfile or "common") == "darwin") ../hm/profiles/darwin.nix)
     ++ (lib.optional (machine.features.work or false) ../hm/modules/work.nix)
     ++ (lib.optional (machine.features.twintail or false) ../hm/modules/twintail.nix)
-    ++ (lib.optional (machine.features.hypridle or false) ../hm/modules/hypridle.nix)
     ++ (lib.optional ((machine.hmProfile or "common") == "graphical") ../hm/modules/grok-bot.nix);
 
   mkHome =
@@ -87,6 +86,7 @@ let
           hyprscreenshot
           nestedInNixOS
           ;
+        inherit machine;
         hmFlake = home-manager;
       };
     };

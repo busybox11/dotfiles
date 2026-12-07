@@ -22,11 +22,6 @@ Item {
     ? root.panelHeight
     : root.contentHeight + root.verticalPadding * 2
 
-  function tone(c, a) {
-    const col = Qt.color(c);
-    return Qt.rgba(col.r, col.g, col.b, a);
-  }
-
   implicitWidth: resolvedWidth + 32
   implicitHeight: resolvedHeight + 24
   width: implicitWidth
@@ -44,7 +39,7 @@ Item {
       id: background
       anchors.fill: parent
       radius: height / 2
-      color: root.tone(root.accentFg, 0.75)
+      color: Colors.tone(root.accentFg, 0.75)
 
       layer.enabled: true
       layer.smooth: true
@@ -62,7 +57,7 @@ Item {
       radius: parent.height / 2
       color: "transparent"
       border.width: 2
-      border.color: root.tone(root.accentFg, 0.5)
+      border.color: Colors.tone(root.accentFg, 0.5)
     }
 
     Rectangle {
@@ -71,7 +66,7 @@ Item {
       radius: Math.max(0, parent.height / 2 - 1)
       color: "transparent"
       border.width: 1
-      border.color: root.tone(root.accent, 0.25)
+      border.color: Colors.tone(root.accent, 0.25)
     }
 
     Item {

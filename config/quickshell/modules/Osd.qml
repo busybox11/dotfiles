@@ -100,11 +100,6 @@ Scope {
   readonly property bool showBar: root.mode !== "caps"
   readonly property bool useNerdFont: root.mode === "output" || root.mode === "input" || root.mode === "caps"
 
-  function tone(c, a) {
-    const col = Qt.color(c);
-    return Qt.rgba(col.r, col.g, col.b, a);
-  }
-
   function restartOsd(duration, opts) {
     stateResetTimer.stop();
     root.showOsd = true;
@@ -359,9 +354,9 @@ Scope {
               Layout.fillWidth: true
               Layout.preferredHeight: 8
               radius: 4
-              color: tone(Colors.get("primary"), 0.25)
+              color: Colors.tone(Colors.get("primary"), 0.25)
               border.width: 1
-              border.color: tone(Colors.get("primary"), 0.75)
+              border.color: Colors.tone(Colors.get("primary"), 0.75)
 
               Rectangle {
                 anchors {

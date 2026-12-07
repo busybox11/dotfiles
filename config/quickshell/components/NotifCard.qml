@@ -19,16 +19,6 @@ Item {
   implicitWidth: 400
   height: content.height
 
-  function tone(c, a) {
-    const col = Qt.color(c);
-    return Qt.rgba(col.r, col.g, col.b, a);
-  }
-
-  function lighten(c, t) {
-    const col = Qt.color(c);
-    return Qt.rgba(col.r + (1 - col.r) * t, col.g + (1 - col.g) * t, col.b + (1 - col.b) * t, 1);
-  }
-
   property string timeAgoText: formatElapsed(root.notif.sentAt)
 
   function formatElapsed(sentAt) {
@@ -63,9 +53,9 @@ Item {
     anchors.fill: parent
     anchors.margins: 2
     radius: 12
-    color: root.notif.urgency === NotificationUrgency.Critical ? root.tone(Colors.get("error_container"), 0.30) : root.tone(Colors.get("on_primary_fixed"), 0.5)
+    color: root.notif.urgency === NotificationUrgency.Critical ? Colors.tone(Colors.get("error_container"), 0.30) : Colors.tone(Colors.get("on_primary_fixed"), 0.5)
     border.width: 2
-    border.color: root.tone(root.accentColor, 0.5)
+    border.color: Colors.tone(root.accentColor, 0.5)
 
     layer.enabled: true
     layer.smooth: true
@@ -138,7 +128,7 @@ Item {
 
       Text {
         text: root.notif.appName.length > 0 ? root.notif.appName : "Notification"
-        color: root.lighten(root.accentColor, 0.45)
+        color: Colors.lighten(root.accentColor, 0.45)
         font {
           family: "Caskaydia Cove NF"
           pointSize: 9
@@ -188,7 +178,7 @@ Item {
           id: summaryText
           text: root.notif.summary
           Layout.fillWidth: true
-          color: root.lighten(root.accentColor, 0.65)
+          color: Colors.lighten(root.accentColor, 0.65)
           font {
             family: "Caskaydia Cove NF"
             pointSize: 10
@@ -204,7 +194,7 @@ Item {
           visible: root.notif.body.length > 0
           text: root.notif.body
           Layout.fillWidth: true
-          color: root.lighten(root.accentColor, 0.85)
+          color: Colors.lighten(root.accentColor, 0.85)
           font {
             family: "Caskaydia Cove NF"
             pointSize: 9
@@ -254,7 +244,7 @@ Item {
           radius: 6
           color: "transparent"
           border.width: 1
-          border.color: root.tone(root.accentColor, 0.4)
+          border.color: Colors.tone(root.accentColor, 0.4)
 
           Text {
             id: actionText
@@ -290,7 +280,7 @@ Item {
         radius: 6
         color: "transparent"
         border.width: 1
-        border.color: root.tone(root.accentColor, 0.4)
+        border.color: Colors.tone(root.accentColor, 0.4)
       }
 
       TextInput {
@@ -342,7 +332,7 @@ Item {
         }
         width: 24
         radius: 6
-        color: root.tone(root.accentColor, 0.5)
+        color: Colors.tone(root.accentColor, 0.5)
 
         Text {
           text: "󰄷"

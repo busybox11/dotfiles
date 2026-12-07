@@ -11,7 +11,6 @@ Monitor {
   property int intelCol: -1
 
   property bool nvidiaMode: Quickshell.env("HYPR_GPU_MODE") === "nvidia"
-
   property bool dualGpu: false
 
   onNvidiaModeChanged: {
@@ -22,17 +21,6 @@ Monitor {
   Component.onCompleted: {
     if (root.nvidiaMode)
       root.backend = "nvidia";
-  }
-
-  Process {
-    command: ["bash", "-c",
-      "v=$(grep -rl 0x10de /sys/bus/pci/devices/*/vendor 2>/dev/null | head -1); " +
-      "a=$(grep -rl 0x1002 /sys/bus/pci/devices/*/vendor 2>/dev/null | head -1); " +
-      "[ -n \"$v\" ] && [ -n \"$a\" ] && echo yes || echo no"]
-    running: true
-    stdout: StdioCollector {
-      onStreamFinished: root.dualGpu = (String(this.text).trim() === "yes")
-    }
   }
 
   icon: root.dualGpu
@@ -64,19 +52,15 @@ Monitor {
   }
 
   Process {
-    command: ["bash", "-c",
-      `for p in /sys/class/drm/card[0-9]/device/gpu_busy_percent; do
-         [ -r "$p" ] && { printf 'busy:%s' "$p"; exit 0; }
-       done
-       for p in /sys/class/drm/card[0-9]/device/vendor; do
-         [ -r "$p" ] || continue
-         [ "$(cat "$p")" = "0x8086" ] && { printf intel; exit 0; }
-       done
-       printf nvidia`]
-    running: !root.nvidiaMode
+    command: ["bash", Quickshell.shellPath("scripts/gpu-power-paths.sh")]
+    running: true
     stdout: StdioCollector {
       onStreamFinished: {
-        const out = String(this.text).trim();
+        const lines = String(this.text).split("\n");
+        root.dualGpu = lines[3]?.trim() === "yes";
+        if (root.nvidiaMode)
+          return;
+        const out = lines[4]?.trim() ?? "";
         const i = out.indexOf(":");
         if (i > 0) {
           root.backend = out.slice(0, i);

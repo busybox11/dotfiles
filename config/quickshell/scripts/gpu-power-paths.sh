@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-# Lines: amdgpu PPT, nvidia runtime_status, nvidia /proc power (empty if missing).
+# Lines:
+# 1 amdgpu PPT path
+# 2 nvidia runtime_status
+# 3 nvidia /proc power
+# 4 dual gpu (yes|no)
+# 5 util backend: busy:<sysfs> | intel | nvidia
 set -u
 
 amd=""
@@ -17,12 +22,19 @@ done
 printf '%s\n' "$amd"
 
 sys=""
+nvidia=0
+amd_pci=0
 for d in /sys/bus/pci/devices/*; do
-  [ "$(cat "$d/vendor" 2>/dev/null)" = "0x10de" ] || continue
-  if [ -r "$d/power/runtime_status" ]; then
-    sys="$d/power/runtime_status"
-    break
-  fi
+  vendor=$(cat "$d/vendor" 2>/dev/null) || continue
+  case "$vendor" in
+    0x10de)
+      nvidia=1
+      if [ -z "$sys" ] && [ -r "$d/power/runtime_status" ]; then
+        sys="$d/power/runtime_status"
+      fi
+      ;;
+    0x1002) amd_pci=1 ;;
+  esac
 done
 printf '%s\n' "$sys"
 
@@ -34,3 +46,24 @@ for p in /proc/driver/nvidia/gpus/*/power; do
   fi
 done
 printf '%s\n' "$proc"
+
+if [ "$nvidia" = 1 ] && [ "$amd_pci" = 1 ]; then
+  printf 'yes\n'
+else
+  printf 'no\n'
+fi
+
+for p in /sys/class/drm/card[0-9]/device/gpu_busy_percent; do
+  if [ -r "$p" ]; then
+    printf 'busy:%s\n' "$p"
+    exit 0
+  fi
+done
+for p in /sys/class/drm/card[0-9]/device/vendor; do
+  [ -r "$p" ] || continue
+  if [ "$(cat "$p")" = "0x8086" ]; then
+    printf 'intel\n'
+    exit 0
+  fi
+done
+printf 'nvidia\n'

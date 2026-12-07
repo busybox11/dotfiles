@@ -2,12 +2,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Services.Notifications
-import Quickshell.Wayland
-import Quickshell.Widgets
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Effects
-import QtQuick.Layouts
 import qs.components
 
 Scope {
@@ -23,16 +18,6 @@ Scope {
   property bool centerVisible: false
   property var notifications: []
   property var center: []
-
-  function tone(c, a) {
-    const col = Qt.color(c);
-    return Qt.rgba(col.r, col.g, col.b, a);
-  }
-
-  function lighten(c, t) {
-    const col = Qt.color(c);
-    return Qt.rgba(col.r + (1 - col.r) * t, col.g + (1 - col.g) * t, col.b + (1 - col.b) * t, 1);
-  }
 
   function urgencyColor(urgency) {
     switch (urgency) {
@@ -220,204 +205,16 @@ Scope {
     }
   }
 
-  PanelWindow {
-    id: centerPanel
-    anchors {
-      top: true
-      right: true
-      bottom: true
-    }
-    margins {
-      top: 18
-      right: 18
-      bottom: 18
-    }
-    exclusiveZone: 0
-    color: "transparent"
-    implicitWidth: root.popupWidth + 36
-    implicitHeight: centerPanel.screen ? centerPanel.screen.height : 800
-    visible: root.centerVisible
-    WlrLayershell.namespace: "quickshell-notifications-center"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: root.centerVisible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-    Rectangle {
-      id: panelBg
-      anchors.fill: parent
-      focus: true
-      Keys.onEscapePressed: root.centerVisible = false
-      radius: 12
-      color: root.tone(Colors.get("on_primary_fixed"), 0.5)
-      border.width: 2
-      border.color: root.tone(Colors.get("primary"), 0.3)
-
-      layer.enabled: true
-      layer.smooth: true
-      layer.effect: MultiEffect {
-        shadowEnabled: true
-        shadowColor: "#80000000"
-        shadowVerticalOffset: 8
-        shadowBlur: 2
-        shadowOpacity: 1
-      }
-    }
-
-    ColumnLayout {
-      id: centerLayout
-      anchors {
-        fill: parent
-        topMargin: 14
-        rightMargin: 14
-        bottomMargin: 14
-        leftMargin: 14
-      }
-      spacing: 10
-
-      RowLayout {
-        Layout.fillWidth: true
-        spacing: 8
-
-        Text {
-          text: "Notifications"
-          color: Colors.get("on_surface")
-          font {
-            family: "Caskaydia Cove NF"
-            pointSize: 11
-            weight: Font.DemiBold
-          }
-          leftPadding: 4
-          Layout.fillWidth: true
-        }
-
-        Text {
-          text: `󰑎 ${root.center.length}`
-          color: Colors.get("on_surface_variant")
-          font {
-            family: "Caskaydia Cove NF"
-            pointSize: 9
-          }
-          Layout.alignment: Qt.AlignVCenter
-        }
-
-        Rectangle {
-          implicitWidth: clearText.implicitWidth + 16
-          height: 24
-          radius: 6
-          color: "transparent"
-          border.width: 1
-          border.color: root.tone(Colors.get("primary"), 0.4)
-          Layout.alignment: Qt.AlignVCenter
-
-          Text {
-            id: clearText
-            anchors.centerIn: parent
-            text: "󰅴 Clear"
-            color: Colors.get("on_surface")
-            font {
-              family: "Caskaydia Cove NF"
-              pointSize: 9
-            }
-          }
-
-          MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-              root.clearAll();
-              root.centerVisible = false;
-            }
-          }
-        }
-
-        Text {
-          text: "󰅖"
-          font.family: "Caskaydia Cove NF"
-          font.pixelSize: 18
-          padding: 4
-          color: Colors.get("on_surface_variant")
-          Layout.alignment: Qt.AlignVCenter
-
-          MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.centerVisible = false
-          }
-        }
-      }
-
-      Flickable {
-        id: centerList
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        clip: true
-        contentHeight: centerListColumn.height
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {
-          policy: ScrollBar.AsNeeded
-        }
-
-        Column {
-          id: centerListColumn
-          width: parent.width
-          spacing: 8
-
-          Repeater {
-            model: root.center
-
-            delegate: Item {
-              required property var modelData
-              width: centerListColumn.width
-              height: cardBody.height
-              implicitHeight: cardBody.implicitHeight + 8
-
-              NotifCard {
-                id: cardBody
-                width: parent.width
-                notif: modelData
-                accentColor: root.urgencyColor(modelData.urgency)
-                onCloseRequested: root.dismissNotif(modelData)
-                onReplyActiveChanged: root.replyActive = cardBody.replyActive
-              }
-
-              TapHandler {
-                enabled: !cardBody.replyActive
-                acceptedButtons: Qt.LeftButton
-                onTapped: root.focusApp(modelData)
-              }
-
-              Connections {
-                target: cardBody.notif
-
-                function onClosed() {
-                  root.removeNotif(cardBody.notif);
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  PanelWindow {
-    anchors {
-      left: true
-      top: true
-      right: true
-      bottom: true
-    }
-    exclusiveZone: 0
-    color: "transparent"
-    visible: root.centerVisible
-    WlrLayershell.namespace: "quickshell-notifications-center-backdrop"
-    WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
-    MouseArea {
-      anchors.fill: parent
-      acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-      cursorShape: Qt.ArrowCursor
-      onClicked: root.centerVisible = false
-    }
+  NotifCenter {
+    centerVisible: root.centerVisible
+    center: root.center
+    popupWidth: root.popupWidth
+    urgencyColor: root.urgencyColor
+    onCloseRequested: root.centerVisible = false
+    onClearRequested: root.clearAll()
+    onFocusRequested: notif => root.focusApp(notif)
+    onDismissRequested: notif => root.dismissNotif(notif)
+    onRemoved: notif => root.removeNotif(notif)
+    onReplyActiveChanged: active => root.replyActive = active
   }
 }
