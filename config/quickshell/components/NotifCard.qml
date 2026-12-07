@@ -285,9 +285,8 @@ Item {
         verticalAlignment: Text.AlignVCenter
         clip: true
         color: Colors.get("on_surface")
-        font {
-          pointSize: 9
-        }
+        font.family: "Caskaydia Cove NF"
+        font.pointSize: 9
         selectByMouse: true
         onAccepted: root.sendReply()
       }
@@ -305,9 +304,7 @@ Item {
         verticalAlignment: Text.AlignVCenter
         text: root.notif.inlineReplyPlaceholder || "Reply…"
         color: Colors.get("outline")
-        font {
-          pointSize: 9
-        }
+        font.pointSize: 9
         elide: Text.ElideRight
       }
 
