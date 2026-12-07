@@ -15,7 +15,11 @@ let
     vscode-server
     kwin-effects-better-blur-dx
     twintail-nix
+    grok-bot
     nur
+    llm-agents
+    refind-nix
+    hyprscreenshot
     ;
   lib = nixpkgs.lib;
 
@@ -24,8 +28,7 @@ let
     nur.overlays.default
     nix-vscode-extensions.overlays.default
     helium-browser.overlays.default
-    (import ../overlays/dlib.nix)
-    (import ../overlays/opencode2.nix inputs)
+    refind-nix.overlays.default
   ];
 
   pkgsFor =
@@ -40,8 +43,9 @@ let
     (lib.optional ((machine.hmProfile or "common") == "graphical") ../hm/profiles/graphical.nix)
     ++ (lib.optional ((machine.hmProfile or "common") == "darwin") ../hm/profiles/darwin.nix)
     ++ (lib.optional (machine.features.work or false) ../hm/modules/work.nix)
-    ++ (lib.optional (machine.features.twintail or false) ../hm/modules/twintail.nix);
-  # ++ (lib.optional (machine.features.hypridle or false) ../hm/modules/hypridle.nix);
+    ++ (lib.optional (machine.features.twintail or false) ../hm/modules/twintail.nix)
+    ++ (lib.optional (machine.features.hypridle or false) ../hm/modules/hypridle.nix)
+    ++ (lib.optional ((machine.hmProfile or "common") == "graphical") ../hm/modules/grok-bot.nix);
 
   mkHome =
     {
@@ -78,8 +82,12 @@ let
           helium-browser
           vscode-server
           twintail-nix
+          grok-bot
+          llm-agents
+          hyprscreenshot
           nestedInNixOS
           ;
+        hmFlake = home-manager;
       };
     };
 
@@ -101,11 +109,17 @@ let
           vscode-server
           kwin-effects-better-blur-dx
           twintail-nix
+          grok-bot
+          llm-agents
+          refind-nix
+          hyprscreenshot
           machine
           ;
+        hmFlake = home-manager;
       };
       modules = [
         home-manager.nixosModules.home-manager
+        refind-nix.nixosModules.default
         (import ../nixos/profiles/personal-machine.nix {
           inherit (machine)
             hostName

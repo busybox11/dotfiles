@@ -34,6 +34,8 @@ in
 
   packages.x86_64-linux.devvm = self.nixosConfigurations.devvm.config.system.build.vm;
 
+  devShells.x86_64-linux.default = inputs.nix-weather.devShells.x86_64-linux.default;
+
   homeConfigurations =
     lib.mapAttrs (
       name: cfg:

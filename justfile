@@ -16,7 +16,7 @@ deploy-nixos hostname="":
   fi
 
   target_host="${hostname:-$(hostname)}"
-  flake="path:{{dotfiles}}"
+  flake="{{dotfiles}}"
 
   if command -v nh >/dev/null 2>&1; then
     nh os switch "$flake" -H "$target_host"
@@ -32,7 +32,7 @@ deploy-home name="":
   cd "{{dotfiles}}"
 
   target="${name:-$(hostname)}"
-  flake="path:{{dotfiles}}"
+  flake="{{dotfiles}}"
 
   if command -v nh >/dev/null 2>&1; then
     nh home switch "$flake" -c "$target"

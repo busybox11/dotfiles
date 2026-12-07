@@ -42,11 +42,15 @@
 
     vscode-server = {
       url = "github:nix-community/nixos-vscode-server";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nix-flatpak = {
       url = "github:gmodena/nix-flatpak/?ref=v0.7.0";
+    };
+
+    grok-bot = {
+      url = "github:jordangarrison/grok-bot-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     twintail-nix = {
@@ -54,34 +58,26 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Plasma 6.5+ force-blur fork (stock blur ignores Firefox/Zen transparency)
     kwin-effects-better-blur-dx = {
       url = "github:xarblu/kwin-effects-better-blur-dx";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # OpenCode 2 native binaries via npm `beta` dist-tag. `nix flake update` / `hmu`
-    # refresh these; opencode2.nix reads version + tarball integrity from the JSON.
-    opencode2-linux-x64 = {
-      flake = false;
-      type = "file";
-      url = "https://registry.npmjs.org/@opencode-ai%2fcli-linux-x64/beta";
+    nix-weather = {
+      url = "github:cafkafk/nix-weather";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
-    opencode2-linux-arm64 = {
-      flake = false;
-      type = "file";
-      url = "https://registry.npmjs.org/@opencode-ai%2fcli-linux-arm64/beta";
+
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
     };
-    opencode2-darwin-x64 = {
-      flake = false;
-      type = "file";
-      url = "https://registry.npmjs.org/@opencode-ai%2fcli-darwin-x64/beta";
+
+    refind-nix = {
+      url = "github:Daaboulex/refind-nix";
     };
-    opencode2-darwin-arm64 = {
-      flake = false;
-      type = "file";
-      url = "https://registry.npmjs.org/@opencode-ai%2fcli-darwin-arm64/beta";
-    };
+
+    # Own flake pins hyprtoolkit>=0.8; don't follow nixpkgs (breaks hyprland.cachix).
+    hyprscreenshot.url = "github:hyprwm/hyprscreenshot/v0.1.0";
   };
 
   outputs = inputs: import ./nix/flake/outputs.nix inputs;
