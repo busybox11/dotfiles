@@ -65,10 +65,8 @@ let
     oxc.oxc-vscode
   ];
 
-  editorFont =
-    "'Cascadia Code NF', 'Google Sans Code NF', 'Droid Sans Mono', 'monospace', monospace";
-  terminalFont =
-    "'CaskaydiaCove NF', 'Cascadia Code NF', 'Google Sans Code NF', 'Droid Sans Mono', 'monospace', monospace";
+  editorFont = "'Cascadia Code NF', 'Google Sans Code NF', 'Droid Sans Mono', 'monospace', monospace";
+  terminalFont = "'CaskaydiaCove NF', 'Cascadia Code NF', 'Google Sans Code NF', 'Droid Sans Mono', 'monospace', monospace";
 
   sharedSettings = {
     "editor.fontFamily" = editorFont;
@@ -210,6 +208,8 @@ let
     };
 
     "js/ts.tsserver.node.path" = "node";
+
+    "oxc.path.node" = lib.getExe pkgs.nodejs;
   };
 in
 {
