@@ -50,6 +50,13 @@ fi
 [ -w /sys/devices/system/cpu/cpufreq/boost ] &&
   echo "$boost" > /sys/devices/system/cpu/cpufreq/boost 2>/dev/null || true
 
+if [ "$boost" = "1" ]; then
+  for p in /sys/devices/system/cpu/cpufreq/policy*; do
+    [ -r "$p/cpuinfo_max_freq" ] && [ -w "$p/scaling_max_freq" ] || continue
+    cat "$p/cpuinfo_max_freq" > "$p/scaling_max_freq" 2>/dev/null || true
+  done
+fi
+
 for d in /sys/class/drm/card[0-9]/device; do
   [ "$(cat "$d/vendor" 2>/dev/null)" = "0x1002" ] || continue
   [ -w "$d/power_dpm_force_performance_level" ] &&

@@ -112,6 +112,12 @@
     };
   };
 
+  # Prevent nvidia-powerd's AutoFL from clamping CPU scaling_max_freq to base clock
+  # while keeping GPU Dynamic Boost active.
+  systemd.services.nvidia-powerd.serviceConfig.ReadOnlyPaths = [
+    "/sys/devices/system/cpu/cpufreq"
+  ];
+
   boot.kernelModules = lib.mkForce [
     "kvm-amd"
     "nvidia_uvm"
