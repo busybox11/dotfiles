@@ -58,7 +58,6 @@ set_env({
 local function amd_igpu_primary()
 	local profile = {
 		LIBVA_DRIVER_NAME = "radeonsi",
-		GBM_BACKEND = "drm",
 	}
 	if os.getenv("HYPR_GPU_MODE") == "nvidia" then
 		profile.__NV_PRIME_RENDER_OFFLOAD = "1"
@@ -75,7 +74,8 @@ local function amd_igpu_primary()
 	else
 		profile.__GLX_VENDOR_LIBRARY_NAME = "mesa"
 		profile.__EGL_VENDOR_LIBRARY_FILENAMES =
-			"/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json"
+			"/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json:"
+			.. "/run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json"
 		profile.VK_DRIVER_FILES =
 			"/run/opengl-driver/share/vulkan/icd.d/radeon_icd.x86_64.json"
 		profile.VK_ICD_FILENAMES = profile.VK_DRIVER_FILES
@@ -86,7 +86,6 @@ end
 local function intel_igpu()
 	return {
 		LIBVA_DRIVER_NAME = "iHD",
-		GBM_BACKEND = "drm",
 	}
 end
 

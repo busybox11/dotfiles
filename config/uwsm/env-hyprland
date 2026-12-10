@@ -17,15 +17,15 @@ case "$(cat /etc/hostname 2>/dev/null)" in
 			export __GLX_VENDOR_LIBRARY_NAME=nvidia
 			export __EGL_VENDOR_LIBRARY_FILENAMES="$nvidia_egl:$mesa_egl"
 			export LIBVA_DRIVER_NAME=nvidia
-			export GBM_BACKEND=drm
+			unset GBM_BACKEND
 		elif [ -e /dev/dri/amd-igpu ]; then
 			export AQ_DRM_DEVICES="/dev/dri/amd-igpu:/dev/dri/nvidia-dgpu"
 			export __GLX_VENDOR_LIBRARY_NAME=mesa
-			export __EGL_VENDOR_LIBRARY_FILENAMES="$mesa_egl"
+			export __EGL_VENDOR_LIBRARY_FILENAMES="$mesa_egl:$nvidia_egl"
 			export VK_DRIVER_FILES="$radeon_vk"
 			export VK_ICD_FILENAMES="$radeon_vk"
 			export LIBVA_DRIVER_NAME=radeonsi
-			export GBM_BACKEND=drm
+			unset GBM_BACKEND
 			unset __NV_PRIME_RENDER_OFFLOAD
 		fi
 		;;
@@ -33,11 +33,11 @@ case "$(cat /etc/hostname 2>/dev/null)" in
 		if [ -e /dev/dri/amd-igpu ]; then
 			export AQ_DRM_DEVICES="/dev/dri/amd-igpu:/dev/dri/nvidia-dgpu"
 			export __GLX_VENDOR_LIBRARY_NAME=mesa
-			export __EGL_VENDOR_LIBRARY_FILENAMES="$mesa_egl"
+			export __EGL_VENDOR_LIBRARY_FILENAMES="$mesa_egl:$nvidia_egl"
 			export VK_DRIVER_FILES="$radeon_vk"
 			export VK_ICD_FILENAMES="$radeon_vk"
 			export LIBVA_DRIVER_NAME=radeonsi
-			export GBM_BACKEND=drm
+			unset GBM_BACKEND
 			unset __NV_PRIME_RENDER_OFFLOAD
 		fi
 		;;
