@@ -36,7 +36,7 @@ let
 in
 {
   systemd.services.chaeri-power-watcher = {
-    description = "Sync boost/DPM/ABM/WiFi/TDP with asusd profile and AC";
+    description = "Sync boost/ABM/WiFi/battery TDP with asusd profile and AC";
     wantedBy = [ "multi-user.target" ];
     after = [
       "asusd.service"

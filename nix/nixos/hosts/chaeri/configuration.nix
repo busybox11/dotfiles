@@ -66,7 +66,6 @@
   boot.extraModprobeConfig = ''
     options nvidia NVreg_RegistryDwords="RMUseSwI2c=0x01;RMI2cSpeed=100"
     options nvidia NVreg_EnableS0ixPowerManagement=1
-    options nvidia NVreg_UsePageAttributeTable=1
     options nvidia NVreg_InitializeSystemMemoryAllocations=0
   '';
 
@@ -91,14 +90,9 @@
       base
       // {
         open = base.open.overrideAttrs (old: {
-          patches =
-            (old.patches or [ ])
-            ++ [
-              ./patches/nvidia-open-defer-nvpcf-d3cold.patch
-            ]
-            ++ lib.optionals (lib.versionAtLeast config.boot.kernelPackages.kernel.version "7.3") [
-              ./patches/nvidia-open-rtd3-linux-7.3.patch
-            ];
+          patches = (old.patches or [ ]) ++ [
+            ./patches/nvidia-open-defer-nvpcf-d3cold.patch
+          ];
         });
       };
 
@@ -113,10 +107,11 @@
   };
 
   # Prevent nvidia-powerd's AutoFL from clamping CPU scaling_max_freq to base clock
-  # while keeping GPU Dynamic Boost active.
-  systemd.services.nvidia-powerd.serviceConfig.ReadOnlyPaths = [
-    "/sys/devices/system/cpu/cpufreq"
-  ];
+  # while keeping GPU Dynamic Boost active; drop its PRIORITY=6 EROFS retry spam.
+  systemd.services.nvidia-powerd.serviceConfig = {
+    ReadOnlyPaths = [ "/sys/devices/system/cpu/cpufreq" ];
+    LogLevelMax = "warning";
+  };
 
   boot.kernelModules = lib.mkForce [
     "kvm-amd"
