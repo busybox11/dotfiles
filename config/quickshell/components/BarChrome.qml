@@ -16,7 +16,6 @@ Item {
     equibop: "#160e13",
     kitty: "on_secondary_fixed",
     "zen-twilight": "#000000",
-    helium: "#30191E",
     "com.t3tools.t3code": "background"
   })
 
