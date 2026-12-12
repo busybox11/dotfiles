@@ -17,7 +17,13 @@ print("%d,%d %dx%d" % (w["at"][0], w["at"][1], w["size"][0], w["size"][1]))
 
 case "$mode" in
   area)
-    exec hyprscreenshot -n
+    saved="$(hyprscreenshot -n)"
+    if [[ -n "$saved" && -f "$saved" ]]; then
+      if ! cmp -s "$saved" <(wl-paste -t image/png 2>/dev/null); then
+        wl-copy -t image/png < "$saved"
+      fi
+      printf '%s\n' "$saved"
+    fi
     ;;
   output)
     exec hyprscreenshot -m "$(focused_monitor)" --action copy,save -n
