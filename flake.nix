@@ -78,6 +78,11 @@
 
     # Own flake pins hyprtoolkit>=0.8; don't follow nixpkgs (breaks hyprland.cachix).
     hyprscreenshot.url = "github:hyprwm/hyprscreenshot/v0.1.0";
+
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs: import ./nix/flake/outputs.nix inputs;

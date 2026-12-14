@@ -20,6 +20,7 @@ let
     llm-agents
     refind-nix
     hyprscreenshot
+    nix-index-database
     ;
   lib = nixpkgs.lib;
 
@@ -120,6 +121,7 @@ let
       modules = [
         home-manager.nixosModules.home-manager
         refind-nix.nixosModules.default
+        nix-index-database.nixosModules.default
         (import ../nixos/profiles/personal-machine.nix {
           inherit (machine)
             hostName

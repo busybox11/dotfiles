@@ -69,8 +69,10 @@
     fd
     fzf
     bat
-    comma
   ];
+
+  # Prebuilt nix-index DB + comma wrapper (don't also put comma in systemPackages)
+  programs.nix-index-database.comma.enable = true;
 
   environment.enableAllTerminfo = false;
 
