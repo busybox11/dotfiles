@@ -17,7 +17,7 @@ Scope {
 
     color: "transparent"
     WlrLayershell.namespace: "quickshell"
-    WlrLayershell.layer: WlrLayer.Bottom
+    WlrLayershell.layer: WlrLayer.Top
 
     implicitHeight: 40
     exclusiveZone: 40
