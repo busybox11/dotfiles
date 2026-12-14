@@ -9,6 +9,7 @@ local modules = {
   "lua/rules",
   "lua/autostart",
   "lua/keybinds",
+  "lua/t3code",
 }
 
 for _, module in ipairs(modules) do
