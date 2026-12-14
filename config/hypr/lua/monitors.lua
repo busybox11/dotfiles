@@ -117,6 +117,7 @@ if is_chaeri then
 			bitdepth = 10,
 			vrr = vrr,
 			cm = "srgb",
+			supports_hdr = 0,
 		})
 	end
 

@@ -28,7 +28,7 @@ hl.config({
 		direct_scanout = 2,
 		new_render_scheduling = true,
 		send_content_type = true,
-		non_shader_cm = 1,
+		cm_auto_hdr = 0,
 	},
 	xwayland = {
 		force_zero_scaling = true,
